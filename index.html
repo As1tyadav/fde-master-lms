@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build-First Engineering & FDE Master LMS (24-Week Roadmap)</title>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              950: '#0b1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle scrollbars for developer-grade feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.5);
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+    /* Smooth checkbox transition */
+    input[type="checkbox"] {
+      accent-color: #6366f1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobileSidebarToggle" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hidden" aria-label="Toggle Week Sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Build-First Engineering &amp; FDE LMS</h1>
+          <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:block">24-Week B.Tech + M.Tech + FDE Master Roadmap</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800">
+        <button data-tab="dashboard" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Dashboard</button>
+        <button data-tab="tracker" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Weekly Tracker</button>
+        <button data-tab="resources" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Resource Library</button>
+        <button data-tab="scope" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Scope &amp; Pruning</button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Save Status Badge (Clickable to Retry on Error) -->
+        <button id="syncBadge" type="button" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 transition" title="Autosave status">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="syncLabel">Auto-saved</span>
+          <span id="syncTime" class="text-[10px] text-slate-400 dark:text-slate-500 hidden md:inline"></span>
+        </button>
+
+        <!-- Manual Save Now -->
+        <button id="saveNowBtn" type="button" class="p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center gap-1.5 transition" title="Save Progress Now">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span class="hidden xl:inline">Save Now</span>
+        </button>
+
+        <!-- Account / Login Button -->
+        <button id="authTriggerBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition" title="Sign In / Account">
+          <span id="authAvatar" class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">G</span>
+          <span id="authBtnLabel" class="hidden sm:inline max-w-[120px] truncate">Sign In</span>
+        </button>
+
+        <!-- Sign Out Button (Visible when logged in with email) -->
+        <button id="signOutBtn" type="button" class="hidden p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center gap-1 transition" title="Sign Out">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span class="hidden xl:inline">Sign Out</span>
+        </button>
+
+        <!-- Export JSON -->
+        <button id="exportBtn" class="p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition" title="Export JSON Backup">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden xl:inline">Export</span>
+        </button>
+
+        <!-- Import JSON -->
+        <label class="p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition cursor-pointer" title="Import JSON Backup">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden xl:inline">Import</span>
+          <input id="importInput" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1 overflow-x-auto bg-slate-50/90 dark:bg-slate-900/90">
+      <button data-tab="dashboard" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Dashboard</button>
+      <button data-tab="tracker" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Weekly Tracker</button>
+      <button data-tab="resources" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Resource Library</button>
+      <button data-tab="scope" class="nav-tab-mobile px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Scope &amp; Pruning</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appRoot" class="flex-1 max-w-[1600px] w-full mx-auto">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Authentication & Password Reset Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 id="authModalTitle" class="text-base font-bold">Sign In to Your LMS</h2>
+          <p id="authModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sync &amp; autosave your 24-week engineering progress</p>
+        </div>
+        <button id="closeAuthModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="px-6 pt-4">
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+          <button type="button" data-auth-mode="login" class="auth-mode-tab py-1.5 rounded-lg text-xs font-semibold transition">Sign In</button>
+          <button type="button" data-auth-mode="signup" class="auth-mode-tab py-1.5 rounded-lg text-xs font-semibold transition">Create Account</button>
+          <button type="button" data-auth-mode="reset" class="auth-mode-tab py-1.5 rounded-lg text-xs font-semibold transition">Reset Password</button>
+        </div>
+      </div>
+
+      <!-- Status / Error Message Box -->
+      <div id="authFeedback" class="hidden mx-6 mt-4 p-3 rounded-xl text-xs font-medium border"></div>
+
+      <!-- Auth Form -->
+      <form id="authForm" class="p-6 space-y-4">
+        <div id="authNameField" class="hidden">
+          <label for="authName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+          <input id="authName" type="text" autocomplete="name" placeholder="Alex Kumar" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="authPasswordField">
+          <div class="flex items-center justify-between mb-1">
+            <label for="authPassword" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Password</label>
+            <button type="button" id="forgotPasswordLink" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Forgot password?</button>
+          </div>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="authConfirmField" class="hidden">
+          <label for="authConfirmPassword" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Confirm Password</label>
+          <input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Re-enter password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Local Fallback Reset Code Step (used only when running without Firebase Auth) -->
+        <div id="localResetCodeFields" class="hidden space-y-3 pt-1">
+          <div>
+            <label for="localResetCode" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">6-Digit Recovery Code</label>
+            <input id="localResetCode" type="text" maxlength="6" placeholder="Enter 6-digit code" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="localNewPassword" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Password</label>
+            <input id="localNewPassword" type="password" minlength="6" placeholder="New password (min 6 chars)" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition">
+          Sign In
+        </button>
+
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span id="authProviderBadge" class="font-mono">Mode: Auto-Detect</span>
+          <button type="button" id="continueGuestBtn" class="font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-500">Continue as Guest →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2 border border-slate-700 dark:border-slate-300">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMsg">Saved</span>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 0. SELF-HOSTING FIREBASE CONFIG (Paste your free Firebase Web App config
+    //    here when publishing to GitHub Pages, Cloudflare Pages, or Firebase Hosting)
+    // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAPWlEBJflqI4nyQAwnp4IE1QYeLVG7DuI",
+      authDomain: "fde-master-lms.firebaseapp.com",
+      projectId: "fde-master-lms",
+      storageBucket: "fde-master-lms.firebasestorage.app",
+      messagingSenderId: "775541543610",
+      appId: "1:775541543610:web:9146fdf33bf4a99228e883"
+    };
+
+    // =========================================================================
+    // 1. COMPLETE 24-WEEK CURRICULUM & METADATA
+    // =========================================================================
+    const PHASES = [
+      {
+        id: 1,
+        shortTitle: "Foundations & Discovery",
+        weeks: "Weeks 1–4",
+        goal: "Transition from notebook experiments and demo scripts to typed, containerized, quantitatively evaluated software backed by structured customer discovery.",
+        badgeClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
+        barClass: "bg-indigo-500"
+      },
+      {
+        id: 2,
+        shortTitle: "Systems, RAG & Agentic AI",
+        weeks: "Weeks 5–10",
+        goal: "Build multi-tenant, database-backed retrieval and agentic architectures with production observability and clear workflow boundaries.",
+        badgeClass: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+        barClass: "bg-cyan-500"
+      },
+      {
+        id: 3,
+        shortTitle: "Scale, Fine-Tuning & Security",
+        weeks: "Weeks 11–17",
+        goal: "Harden systems to survive real enterprise traffic, CISO security audits, legacy ERP/CRM integrations, and strict cloud unit economics.",
+        badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+        barClass: "bg-amber-500"
+      },
+      {
+        id: 4,
+        shortTitle: "Verticals, Research & Handover",
+        weeks: "Weeks 18–24",
+        goal: "Combine domain architecture patterns, research-grade benchmarking, product sense, and C-suite communication to deliver a complete enterprise system.",
+        badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+        barClass: "bg-emerald-500"
+      }
+    ];
+
+    const CADENCE_STEPS = [
+      {
+        key: "mon_tue",
+        day: "Mon–Tue",
+        hours: "2–3 hrs",
+        tag: "Learn (20%)",
+        desc: "Consume the week's targeted chapter, lecture, or docs and take concise architecture notes."
+      },
+      {
+        key: "wed_fri",
+        day: "Wed–Fri",
+        hours: "4–5 hrs",
+        tag: "Build (70% Pt. 1)",
+        desc: "Implement the core project in your GitHub monorepo with clean PRs, tests, and eval metrics."
+      },
+      {
+        key: "sat",
+        day: "Saturday",
+        hours: "3–4 hrs",
+        tag: "Harden & Benchmark (70% Pt. 2)",
+        desc: "Add edge-case tests, benchmark latency/cost, break your system (chaos/red-team), and update architecture docs."
+      },
+      {
+        key: "sun",
+        day: "Sunday",
+        hours: "1 hr",
+        tag: "Write & Apply to Job (10%)",
+        desc: "Write a 300-word ADR/stakeholder summary and apply one concept to a live ticket at your current job."
+      }
+    ];
+
+    const PRUNED_TOPICS = [
+      "Engineering Physics (Mechanics / Electromagnetism)",
+      "Engineering Chemistry",
+      "Engineering Drawing / CAD",
+      "Workshop Practice",
+      "Environmental Studies",
+      "Basic Electrical Circuits",
+      "Digital Logic (K-Maps, Flip-Flops)",
+      "Assembly Language / ALU / Superscalar Hardware Design",
+      "Formal Languages & Automata Theory (PDA, Turing Machines)",
+      "Full Compiler Construction (LL/LR Parsing, Register Allocation)",
+      "Measure-Theoretic Probability",
+      "Algorithmic Game Theory",
+      "Quantum Computing",
+      "Computer Graphics",
+      "Digital Forensics"
+    ];
+
+    const COMPRESSED_TOPICS = [
+      {
+        title: "Linear Algebra, Calculus & Convex Optimization",
+        detail: "Stripped down to matrix operations, cosine similarity, gradients, and loss intuition—learned directly inside PyTorch/NumPy when studying embeddings and fine-tuning rather than via pen-and-paper proofs."
+      },
+      {
+        title: "SDN & Kernel Programming",
+        detail: "Trimmed to Linux container primitives (cgroups/namespaces), virtual networking (VPCs, subnets, reverse proxies), and cloud security boundaries required for enterprise VPC deployments."
+      }
+    ];
+
+    const MASTER_RESOURCES = [
+      { id: "r_missing_sem", title: "MIT: The Missing Semester of Your CS Education", url: "https://missing.csail.mit.edu/", access: "Free", phases: [1], weeks: [1], focus: "Shell tools, automation, Git internals, debugging, and developer tooling." },
+      { id: "r_fastapi", title: "FastAPI Official Docs", url: "https://fastapi.tiangolo.com/", access: "Free", phases: [1], weeks: [1, 4], focus: "Typed REST API contracts, dependency injection, and OpenAPI/Swagger generation." },
+      { id: "r_pydantic", title: "Pydantic v2 Official Docs", url: "https://docs.pydantic.dev/latest/", access: "Free", phases: [1], weeks: [1, 2], focus: "Strict runtime data validation, serialization, and JSON Schema contracts." },
+      { id: "r_cosmic_py", title: "Architecture Patterns with Python (Cosmic Python)", url: "https://www.cosmicpython.com/book/preface.html", access: "Free (Online)", phases: [1], weeks: [1], focus: "Clean repository, service layer, and testable Python architecture patterns." },
+      { id: "r_neetcode", title: "NeetCode 150 Practice Roadmap", url: "https://neetcode.io/practice", access: "Free / Paid", phases: [1], weeks: [1], focus: "Hash maps, trees, graphs, heaps, sliding windows, and time/space complexity." },
+      { id: "r_skiena", title: "The Algorithm Design Manual (Steven Skiena)", url: "https://www.algorist.com/", access: "Book", phases: [1], weeks: [1], focus: "Practical algorithm design trade-offs, amortized/randomized analysis, and graph modeling." },
+      { id: "r_aie_book", title: "AI Engineering by Chip Huyen (Official Repo & Book)", url: "https://github.com/chiphuyen/aie-book", access: "Free Repo / Book", phases: [1, 2, 3], weeks: [2, 3, 6, 12], focus: "Ch. 1–2, 5 (Prompting/Foundations), Ch. 3–4 (Evals), Ch. 6 (RAG), Ch. 7–9 (Fine-Tuning & Inference)." },
+      { id: "r_openai_so", title: "OpenAI Structured Outputs Guide", url: "https://developers.openai.com/api/docs/guides/structured-outputs", access: "Free", phases: [1], weeks: [2, 4], focus: "Enforcing strict JSON Schema contracts in LLM responses for deterministic pipelines." },
+      { id: "r_anthropic_evals", title: "Anthropic: Demystifying Evals for AI Agents", url: "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", access: "Free", phases: [1, 2], weeks: [3, 9], focus: "Designing golden datasets, code-based vs. LLM graders, and agent evaluation suites." },
+      { id: "r_statquest", title: "StatQuest with Josh Starmer", url: "https://statquest.org/", access: "Free", phases: [1], weeks: [3], focus: "Hypothesis testing, confidence intervals, precision/recall/F1, and statistical significance." },
+      { id: "r_mom_test", title: "The Mom Test by Rob Fitzpatrick", url: "https://www.momtestbook.com/", access: "Book", phases: [1], weeks: [4], focus: "Asking non-leading stakeholder discovery questions to uncover real workflow bottlenecks." },
+      { id: "r_pragmatic_rfc", title: "Pragmatic Engineer: Scaling Engineering Teams via RFCs", url: "https://blog.pragmaticengineer.com/scaling-engineering-teams-via-writing-things-down-rfcs/", access: "Free", phases: [1, 3, 4], weeks: [4, 16, 20, 22], focus: "Writing crisp RFCs, PRDs, and technical briefs before committing engineering sprint capacity." },
+      { id: "r_ostep", title: "Operating Systems: Three Easy Pieces (OSTEP)", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/", access: "Free (PDF)", phases: [2], weeks: [5], focus: "Processes, threads, locks, condition variables, deadlocks, and virtualization." },
+      { id: "r_hpbn", title: "High Performance Browser Networking (Ilya Grigorik)", url: "https://hpbn.co/", access: "Free (Online)", phases: [2], weeks: [5], focus: "TCP/TLS handshakes, HTTP/2 multiplexing, and Server-Sent Events (SSE) streaming." },
+      { id: "r_cmu_db", title: "CMU 15-445: Intro to Database Systems", url: "https://15445.courses.cs.cmu.edu/", access: "Free", phases: [2], weeks: [5], focus: "Storage layouts, B+ Trees, concurrency control, and ACID transaction isolation." },
+      { id: "r_cmu_yt", title: "CMU 15-445 Fall 2025 YouTube Lectures", url: "https://www.youtube.com/watch?v=7NPIENPr-zk", access: "Free", phases: [2], weeks: [5], focus: "Andy Pavlo video lectures on database internals, indexing, and query execution." },
+      { id: "r_use_index", title: "Use The Index, Luke! (SQL Performance Guide)", url: "https://use-the-index-luke.com/", access: "Free", phases: [2], weeks: [5], focus: "Reading EXPLAIN ANALYZE query plans and eliminating slow full-table scans." },
+      { id: "r_docling", title: "Docling Docs (Layout-Aware PDF Parsing)", url: "https://docling-project.github.io/docling/", access: "Free (OSS)", phases: [2], weeks: [6, 10], focus: "Parsing multi-column PDFs and preserving dense enterprise tables as Markdown." },
+      { id: "r_unstructured", title: "Unstructured Documentation", url: "https://docs.unstructured.io/", access: "Free (OSS)", phases: [2], weeks: [6], focus: "Document partitioning, OCR fallback, and structural chunking pipelines." },
+      { id: "r_cohere_rerank", title: "Cohere Rerank Docs", url: "https://docs.cohere.com/docs/rerank", access: "Free Docs", phases: [2], weeks: [7, 10], focus: "Cross-encoder re-ranking API patterns to boost Recall@5 and precision." },
+      { id: "r_bge_reranker", title: "BGE Reranker v2-M3 (Hugging Face)", url: "https://huggingface.co/BAAI/bge-reranker-v2-m3", access: "Free (Open Weights)", phases: [2], weeks: [7, 10], focus: "Self-hosted multilingual cross-encoder re-ranking for private/VPC RAG pipelines." },
+      { id: "r_anthropic_agents", title: "Anthropic: Building Effective Agents", url: "https://www.anthropic.com/research/building-effective-agents", access: "Free", phases: [2], weeks: [8], focus: "Choosing deterministic composable workflows vs. autonomous agent loops." },
+      { id: "r_mcp", title: "Model Context Protocol (MCP) Official Docs", url: "https://modelcontextprotocol.io/", access: "Free", phases: [2, 3, 4], weeks: [8, 15, 23], focus: "Building standardized MCP servers and clients connecting AI to internal enterprise tools." },
+      { id: "r_langgraph", title: "LangGraph Official Documentation", url: "https://docs.langchain.com/oss/python/langgraph/overview", access: "Free (OSS)", phases: [2], weeks: [8], focus: "Stateful graph orchestration, checkpoints, and Human-in-the-Loop (HITL) interrupts." },
+      { id: "r_otel", title: "OpenTelemetry Documentation", url: "https://opentelemetry.io/docs/", access: "Free (OSS)", phases: [2], weeks: [9, 10], focus: "Vendor-neutral distributed tracing spans across API, retrieval, and tool calls." },
+      { id: "r_langfuse", title: "Langfuse Documentation", url: "https://langfuse.com/docs", access: "Free (OSS)", phases: [2, 4], weeks: [9, 10, 23], focus: "LLM span tracing, prompt versioning, token cost tracking, and online evals." },
+      { id: "r_phoenix", title: "Arize Phoenix Documentation", url: "https://arize.com/docs/phoenix", access: "Free (OSS)", phases: [2], weeks: [9], focus: "RAG observability, retrieval drift diagnostics, and automated faithfulness evals." },
+      { id: "r_streamlit", title: "Streamlit Documentation", url: "https://docs.streamlit.io/", access: "Free (OSS)", phases: [2], weeks: [9], focus: "Visual-first rapid prototyping with side-by-side citations and live trace inspection." },
+      { id: "r_ddia", title: "Designing Data-Intensive Applications, 2nd Ed. (O'Reilly)", url: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/", access: "Book", phases: [3], weeks: [11], focus: "Replication, sharding, transactions, partial failures, and event-driven architectures." },
+      { id: "r_mit_65840", title: "MIT 6.5840: Distributed Systems", url: "https://pdos.csail.mit.edu/6.824/", access: "Free", phases: [3], weeks: [11], focus: "Raft consensus, leader election, fault tolerance, and distributed storage intuition." },
+      { id: "r_k8s", title: "Kubernetes Official Documentation", url: "https://kubernetes.io/docs/home/", access: "Free", phases: [3, 4], weeks: [13, 23], focus: "Deployments, HPA autoscaling, readiness probes, secrets, and zero-downtime rollbacks." },
+      { id: "r_karpathy", title: "Andrej Karpathy: Neural Networks: Zero to Hero", url: "https://karpathy.ai/zero-to-hero.html", access: "Free", phases: [3], weeks: [12], focus: "Transformer self-attention, backprop, and GPT mechanics built from scratch." },
+      { id: "r_vllm", title: "vLLM Documentation", url: "https://docs.vllm.ai/", access: "Free (OSS)", phases: [3], weeks: [12], focus: "PagedAttention, KV-cache memory math, quantization, and high-throughput model serving." },
+      { id: "r_unsloth", title: "Unsloth Documentation (LoRA / QLoRA)", url: "https://docs.unsloth.ai/", access: "Free (OSS)", phases: [3], weeks: [12], focus: "Memory-efficient LoRA/QLoRA fine-tuning and dataset distillation on consumer/cloud GPUs." },
+      { id: "r_redis_cache", title: "Redis Semantic Cache Docs", url: "https://redis.io/docs/latest/develop/use-cases/semantic-cache/", access: "Free", phases: [3, 4], weeks: [14, 23], focus: "Vector similarity caching to slash repeated LLM latency and token spend." },
+      { id: "r_litellm", title: "LiteLLM Proxy & Semantic Caching Docs", url: "https://docs.litellm.ai/docs/proxy/caching_semantic", access: "Free (OSS)", phases: [3], weeks: [14], focus: "AI Gateway proxy patterns, dynamic model routing, and per-tenant token rate limiting." },
+      { id: "r_k6", title: "Grafana k6 Load Testing Docs", url: "https://grafana.com/docs/k6/latest/", access: "Free (OSS)", phases: [3, 4], weeks: [14, 23], focus: "Scriptable load testing for concurrent users, throughput, and p95 latency budgets." },
+      { id: "r_locust", title: "Locust Load Testing Docs", url: "https://docs.locust.io/", access: "Free (OSS)", phases: [3], weeks: [14], focus: "Python-based distributed load testing for streaming AI microservices." },
+      { id: "r_owasp_llm", title: "OWASP GenAI LLM Top 10 (2026)", url: "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/", access: "Free", phases: [3, 4], weeks: [15, 17, 23], focus: "Defending against prompt injection, sensitive info disclosure, supply chain, and unbounded consumption." },
+      { id: "r_owasp_agentic", title: "OWASP Top 10 for Agentic Applications (2026)", url: "https://genai.owasp.org/top-10-for-agentic-applications-2026/", access: "Free", phases: [3, 4], weeks: [15, 17, 23], focus: "Mitigating excessive agency, tool misuse, and least-privilege agent identity." },
+      { id: "r_presidio", title: "Microsoft Presidio (PII Detection & Redaction)", url: "https://github.com/data-privacy-stack/presidio", access: "Free (OSS)", phases: [3], weeks: [15, 16], focus: "Automated PII detection, masking before outbound LLM calls, and safe re-hydration." },
+      { id: "r_rw_crypto", title: "Real-World Cryptography by David Wong", url: "https://www.manning.com/books/real-world-cryptography", access: "Book", phases: [3], weeks: [15], focus: "Practical TLS, envelope encryption, KMS key rotation, and JWT signing." },
+      { id: "r_sre_book", title: "Google SRE Book (Full Text Online)", url: "https://sre.google/sre-book/table-of-contents/", access: "Free", phases: [3, 4], weeks: [16, 21, 24], focus: "Incident war rooms, blameless postmortems, SLOs, and on-call runbooks." },
+      { id: "r_adr_hub", title: "Architecture Decision Records (ADR) Hub", url: "https://adr.github.io/", access: "Free", phases: [3, 4], weeks: [16, 21, 22], focus: "Lightweight templates for documenting trade-offs and architectural decisions." },
+      { id: "r_keshav", title: "S. Keshav: How to Read a Paper (PDF)", url: "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", access: "Free (PDF)", phases: [4], weeks: [18, 19], focus: "The 3-pass method for extracting production-ready techniques from NeurIPS, ICML, OSDI, and SOSP papers." },
+      { id: "r_inspired", title: "INSPIRED by Marty Cagan (SVPG)", url: "https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/", access: "Book", phases: [4], weeks: [20, 22], focus: "AI product discovery and turning recurring field customizations into reusable platform primitives." }
+    ];
+
+    // Helper to create inline concept link objects cleanly
+    const L = (name, url, access = "Free") => ({ name, url, access });
+
+    const RAW_CURRICULUM = [
+      {
+        week: 1,
+        phase: 1,
+        title: "Production Python, Systems Tooling & Applied DSA",
+        curriculum: "B.Tech (Systems Lab, SE, DSA, DAA) + M.Tech (Adv. DSA) + FDE",
+        milestone: "",
+        concepts: [
+          { title: "Linux shell automation, Makefiles & Git rebase/branching hygiene", links: [L("MIT Missing Semester", "https://missing.csail.mit.edu/", "Free")] },
+          { title: "Docker multi-stage builds & reproducible environments", links: [L("MIT Missing Semester", "https://missing.csail.mit.edu/", "Free")] },
+          { title: "Python type hints (mypy/ruff) & Pydantic v2 data validation", links: [L("Pydantic v2 Docs", "https://docs.pydantic.dev/latest/", "Free")] },
+          { title: "FastAPI REST contracts & clean repository/service architecture", links: [L("FastAPI Docs", "https://fastapi.tiangolo.com/", "Free"), L("Cosmic Python", "https://www.cosmicpython.com/book/preface.html", "Free")] },
+          { title: "Practical DSA (hash tables, graphs, heaps, time/space complexity)", links: [L("NeetCode 150", "https://neetcode.io/practice", "Free / Paid"), L("Skiena Algorist", "https://www.algorist.com/", "Book")] }
+        ],
+        projectTitle: "Typed Document Ingestion & Rate-Limited API",
+        projectDescription: "Build a containerized FastAPI microservice that accepts batch JSON payloads, validates strict Pydantic schemas, implements an in-memory Token Bucket rate limiter (DSA + Systems), enforces 90%+ pytest coverage, and ships with a Makefile and Dockerfile.",
+        deliverables: [
+          "Containerized FastAPI service with multi-stage Dockerfile & Makefile",
+          "Strict Pydantic v2 batch ingestion schemas + mypy/ruff passing",
+          "In-memory Token Bucket rate limiter with complexity analysis",
+          "Pytest test suite achieving 90%+ code coverage"
+        ],
+        jobImpact: "Directly upgrades how you write backend services, PRs, and internal scripts at work—eliminating silent schema bugs, O(n^2) slowdowns, and dependency mismatches."
+      },
+      {
+        week: 2,
+        phase: 1,
+        title: "AI Foundations, Prompt-as-Code & Structured Outputs",
+        curriculum: "FDE + B.Tech (AI Intro)",
+        milestone: "",
+        concepts: [
+          { title: "Frontier vs. open-weights models & evidence-based selection", links: [L("AI Engineering (Ch. 1–2)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "FDE mental model (messy customer environments vs. sandboxes)", links: [L("AI Engineering Repo", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Deterministic code (regex/SQL) vs. LLM decision boundaries", links: [L("AI Engineering (Ch. 5)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Prompt versioning (prompt-as-code in YAML)", links: [L("AI Engineering (Ch. 5)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Strict JSON Schema enforcement & structured outputs", links: [L("OpenAI Structured Outputs", "https://developers.openai.com/api/docs/guides/structured-outputs", "Free"), L("Pydantic v2", "https://docs.pydantic.dev/latest/", "Free")] }
+        ],
+        projectTitle: "Hybrid Invoice & Ticket Extractor",
+        projectDescription: "Build a pipeline that uses deterministic code (regex/Python parsers) for predictable fields (dates, invoice totals, checksums) and an LLM with strict JSON schema output for ambiguous fields (line-item categorization, urgency). Version prompts in YAML and benchmark 3 models on latency, cost, and accuracy.",
+        deliverables: [
+          "Deterministic parser module for dates, totals, and checksums",
+          "Strict JSON Schema LLM extraction module with YAML prompt versioning",
+          "3-model benchmark table (frontier vs. fast/cheap vs. open-weights)",
+          "Cost, latency, and accuracy trade-off summary"
+        ],
+        jobImpact: "Teaches you to justify model choices to leadership with data instead of hype, and prevents over-engineering simple automation tasks with expensive LLM calls."
+      },
+      {
+        week: 3,
+        phase: 1,
+        title: "Evaluation Foundations & Applied Statistics",
+        curriculum: "FDE + B.Tech (Probability & Statistics)",
+        milestone: "",
+        concepts: [
+          { title: "Designing golden datasets with adversarial edge cases", links: [L("Anthropic Evals Guide", "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "Free")] },
+          { title: "Deterministic code-based vs. LLM-as-a-judge evaluators", links: [L("AI Engineering (Ch. 3–4)", "https://github.com/chiphuyen/aie-book", "Repo / Book"), L("Anthropic Evals", "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "Free")] },
+          { title: "Precision, recall, F1 & exact-match scoring", links: [L("StatQuest", "https://statquest.org/", "Free")] },
+          { title: "Confidence intervals & statistical significance for small test sets", links: [L("StatQuest", "https://statquest.org/", "Free")] },
+          { title: "Regression test suites & automated CI/CD release gates", links: [L("Anthropic Evals Guide", "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "Free")] }
+        ],
+        projectTitle: "Automated Eval Harness & CI Gate",
+        projectDescription: "Create a 100-row golden dataset (including adversarial edge cases) for your Week 2 extractor. Build a Python evaluation runner computing exact-match accuracy, schema validity rate, and p95 latency, wired into GitHub Actions to fail the PR if accuracy < 92% or latency exceeds budget.",
+        deliverables: [
+          "100-row golden dataset covering normal + adversarial edge cases",
+          "Python evaluation runner computing accuracy, schema validity & p95 latency",
+          "GitHub Actions CI workflow enforcing the 92% accuracy release gate",
+          "Regression report proving gate failure on degraded prompt"
+        ],
+        jobImpact: "Introduces engineering rigor to AI/ML work—replacing vibe-checking with a repeatable framework to defend deployments during code reviews and release sign-offs."
+      },
+      {
+        week: 4,
+        phase: 1,
+        title: "Stakeholder Discovery, Problem Framing & Mini-Capstone 1",
+        curriculum: "FDE + B.Tech (Software Engineering)",
+        milestone: "Mini-Capstone 1",
+        concepts: [
+          { title: "Running non-leading discovery interviews (CTOs, CISOs, ops leads)", links: [L("The Mom Test", "https://www.momtestbook.com/", "Book")] },
+          { title: "Mapping as-is workflows & diagnosing operational bottlenecks", links: [L("The Mom Test", "https://www.momtestbook.com/", "Book")] },
+          { title: "Writing scoped technical briefs & RFCs with measurable KPIs", links: [L("Pragmatic Engineer RFCs", "https://blog.pragmaticengineer.com/scaling-engineering-teams-via-writing-things-down-rfcs/", "Free")] },
+          { title: "Packaging shippable APIs with Swagger/OpenAPI & CI eval gates", links: [L("FastAPI Docs", "https://fastapi.tiangolo.com/", "Free"), L("Structured Outputs", "https://developers.openai.com/api/docs/guides/structured-outputs", "Free")] }
+        ],
+        projectTitle: "Mini-Capstone 1: Shippable AI Triage Service + 1-Page Executive Brief",
+        projectDescription: "Containerize, test, and document an end-to-end support-ticket classification and routing API with structured outputs, automated eval gates, and Swagger/OpenAPI docs. Pair it with a 1-page Executive Brief for a mock VP of Operations.",
+        deliverables: [
+          "Containerized ticket classification & routing API with OpenAPI/Swagger",
+          "Automated CI eval gate + structured JSON contract tests",
+          "1-Page Executive Brief (bottleneck, baseline, target KPIs, failure modes)",
+          "30-day enterprise rollout & measurement plan"
+        ],
+        jobImpact: "Turns ambiguous tickets from PMs or clients into scoped technical briefs with measurable KPIs—protecting you from rework and unclear requirements."
+      },
+      {
+        week: 5,
+        phase: 2,
+        title: "OS Concurrency, Networking & Database Internals",
+        curriculum: "B.Tech (OS, CN, DBMS) + M.Tech (Adv. OS, DB Internals)",
+        milestone: "",
+        concepts: [
+          { title: "Processes vs. threads vs. asyncio event loops, mutexes & deadlocks", links: [L("OSTEP (PDF)", "https://pages.cs.wisc.edu/~remzi/OSTEP/", "Free PDF")] },
+          { title: "Connection pooling, TCP/TLS handshakes, HTTP/2 & SSE streaming", links: [L("HPBN Online", "https://hpbn.co/", "Free")] },
+          { title: "Storage layouts, B+ Tree vs. HNSW vector indexing", links: [L("CMU 15-445", "https://15445.courses.cs.cmu.edu/", "Free"), L("CMU Lectures", "https://www.youtube.com/watch?v=7NPIENPr-zk", "Free")] },
+          { title: "SQL query plans (EXPLAIN ANALYZE) & index optimization", links: [L("Use The Index, Luke!", "https://use-the-index-luke.com/", "Free")] },
+          { title: "ACID transaction isolation levels & concurrency anomalies", links: [L("CMU 15-445", "https://15445.courses.cs.cmu.edu/", "Free")] }
+        ],
+        projectTitle: "Async Concurrent Scraper & Postgres Hybrid Store",
+        projectDescription: "Build an asynchronous Python worker pool fetching 500 concurrent API/web pages with exponential backoff, jitter, and semaphore concurrency limits, storing metadata and embeddings in PostgreSQL (pgvector + tsvector). Optimize queries via EXPLAIN ANALYZE to < 20ms.",
+        deliverables: [
+          "Asyncio worker pool fetching 500 concurrent targets with semaphores & jitter",
+          "PostgreSQL schema combining pgvector (HNSW) + full-text tsvector",
+          "Before/after EXPLAIN ANALYZE query profiles achieving < 20ms latency",
+          "Connection pool benchmark under concurrent load"
+        ],
+        jobImpact: "Solves the exact backend bottlenecks that cripple real enterprise apps—slow SQL queries, dropped connections, and blocked event loops under concurrent traffic."
+      },
+      {
+        week: 6,
+        phase: 2,
+        title: "RAG Architecture I (Messy Ingestion & Hybrid Retrieval)",
+        curriculum: "FDE + M.Tech (NLP / Information Retrieval)",
+        milestone: "",
+        concepts: [
+          { title: "Layout-aware parsing of messy PDFs (multi-column, tables, OCR)", links: [L("Docling Docs", "https://docling-project.github.io/docling/", "Free OSS"), L("Unstructured Docs", "https://docs.unstructured.io/", "Free OSS")] },
+          { title: "Preserving complex table structures as Markdown", links: [L("Docling Docs", "https://docling-project.github.io/docling/", "Free OSS")] },
+          { title: "Semantic & hierarchical structural chunking strategies", links: [L("AI Engineering (Ch. 6)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Embedding models, vector stores & Recall@K measurement", links: [L("AI Engineering (Ch. 6)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Hybrid search via Reciprocal Rank Fusion (dense vectors + BM25)", links: [L("AI Engineering (Ch. 6)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] }
+        ],
+        projectTitle: "Messy Enterprise Document Ingestion Engine",
+        projectDescription: "Collect 20 complex real-world PDFs (SEC 10-K filings with dense tables, policy handbooks, manuals). Build a layout-aware ingestion pipeline preserving tables as Markdown, chunking by hierarchy, indexing into a hybrid store (BM25 + vector), and benchmarking Recall@5 vs. naive chunking.",
+        deliverables: [
+          "Corpus of 20 messy multi-column/tabular enterprise PDFs",
+          "Docling/Unstructured ingestion pipeline preserving Markdown tables",
+          "Hybrid retrieval engine (BM25 + dense vector with RRF)",
+          "Recall@5 benchmark proving lift over naive fixed-size chunking"
+        ],
+        jobImpact: "Most real-world RAG projects fail at ingestion, not the LLM. Mastering messy document parsing immediately sets you apart in enterprise AI projects."
+      },
+      {
+        week: 7,
+        phase: 2,
+        title: "RAG Architecture II (Advanced Retrieval & Multi-Tenant RBAC)",
+        curriculum: "FDE + M.Tech (NLP / Information Retrieval)",
+        milestone: "",
+        concepts: [
+          { title: "Query rewriting, expansion & HyDE techniques", links: [L("AI Engineering (Ch. 6)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Cross-encoder re-ranking (Cohere Rerank / BGE v2-M3)", links: [L("Cohere Rerank", "https://docs.cohere.com/docs/rerank", "Free Docs"), L("BGE v2-M3", "https://huggingface.co/BAAI/bge-reranker-v2-m3", "Open Weights")] },
+          { title: "Inline sentence-level citations with verifiable source spans", links: [L("AI Engineering (Ch. 6)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Multi-tenant RBAC: strict DB pre-filtering vs. unsafe post-filtering", links: [L("Cohere Rerank", "https://docs.cohere.com/docs/rerank", "Free Docs")] }
+        ],
+        projectTitle: "Multi-Tenant Cited Knowledge Engine",
+        projectDescription: "Upgrade Week 6's engine with JWT user roles (engineering, finance, exec). Enforce strict pre-retrieval RBAC metadata filtering at the database layer (never trusting the LLM to hide secrets), add a cross-encoder re-ranker, and return verifiable inline citations ([doc_id, page]).",
+        deliverables: [
+          "JWT role extraction with DB-level pre-retrieval RBAC metadata filter",
+          "Cross-encoder re-ranking stage (Cohere or BGE Reranker v2-M3)",
+          "Verifiable inline sentence-level citations ([doc_id, page])",
+          "Automated tenant-isolation test suite proving 0% cross-tenant leakage"
+        ],
+        jobImpact: "Security-aware multi-tenancy is non-negotiable in B2B software. Proving User A can never retrieve User B's chunks makes your prototypes enterprise-viable from day one."
+      },
+      {
+        week: 8,
+        phase: 2,
+        title: "Agentic Systems, Tool Calling & Model Context Protocol (MCP)",
+        curriculum: "FDE + M.Tech (LLMs / Agentic Systems)",
+        milestone: "",
+        concepts: [
+          { title: "Tool calling & raw agent while-loops from first principles", links: [L("Building Effective Agents", "https://www.anthropic.com/research/building-effective-agents", "Free")] },
+          { title: "Deterministic workflow patterns vs. autonomous agent loops", links: [L("Building Effective Agents", "https://www.anthropic.com/research/building-effective-agents", "Free")] },
+          { title: "Model Context Protocol (MCP) servers, clients & tool schemas", links: [L("MCP Official Docs", "https://modelcontextprotocol.io/", "Free")] },
+          { title: "Stateful orchestration & Human-in-the-Loop (HITL) approvals", links: [L("LangGraph Docs", "https://docs.langchain.com/oss/python/langgraph/overview", "Free OSS")] },
+          { title: "Step budgets, retry caps & agent failure-mode debugging", links: [L("Building Effective Agents", "https://www.anthropic.com/research/building-effective-agents", "Free")] }
+        ],
+        projectTitle: "From-Scratch Agent Loop + Custom MCP Server",
+        projectDescription: "First, build a raw Python while-loop tool-calling agent (no framework) with strict step budgets, retry caps, and structured tool schemas. Second, build a custom MCP Server exposing read-only SQL analytics and a write-action gated behind mandatory HITL approval.",
+        deliverables: [
+          "Framework-free Python tool-calling agent with step budgets & retry caps",
+          "Custom MCP Server exposing read-only SQL analytics tool",
+          "Write-action tool (Jira ticket/refund draft) gated by HITL approval state",
+          "Failure-mode test log covering invalid tool args & max-step cutoffs"
+        ],
+        jobImpact: "MCP has become the universal USB-C standard for connecting AI to internal enterprise tools. Deterministic workflows with HITL gates prevent runaway agent disasters."
+      },
+      {
+        week: 9,
+        phase: 2,
+        title: "LLM Evaluation, Observability & Rapid Customer Prototyping",
+        curriculum: "FDE + B.Tech (SE Testing & QA)",
+        milestone: "",
+        concepts: [
+          { title: "Automated RAG evals (context precision, recall, faithfulness, relevance)", links: [L("Anthropic Evals", "https://www.anthropic.com/research/demystifying-evals-for-ai-agents", "Free"), L("Arize Phoenix", "https://arize.com/docs/phoenix", "Free OSS")] },
+          { title: "Distributed span tracing across retrieval, rerank & tool calls", links: [L("OpenTelemetry", "https://opentelemetry.io/docs/", "Free OSS"), L("Langfuse Docs", "https://langfuse.com/docs", "Free OSS")] },
+          { title: "Basic red-teaming & hallucination regression diagnostics", links: [L("Arize Phoenix", "https://arize.com/docs/phoenix", "Free OSS")] },
+          { title: "Visual-first rapid prototyping & prototype-to-prod boundaries", links: [L("Streamlit Docs", "https://docs.streamlit.io/", "Free OSS")] }
+        ],
+        projectTitle: "Full-Trace Observability & Interactive Prototype",
+        projectDescription: "Instrument your RAG + Agent system with span-level tracing (capturing retrieval latency, re-ranker scores, token usage, and tool calls per request). Build an automated faithfulness/groundedness eval suite and wrap it in an interactive UI with side-by-side citations and trace inspection.",
+        deliverables: [
+          "OpenTelemetry / Langfuse / Phoenix span instrumentation end-to-end",
+          "Automated faithfulness & context-recall evaluation pipeline",
+          "Interactive Streamlit/React demo UI with side-by-side citations",
+          "Live trace inspector showing per-step latency and token usage"
+        ],
+        jobImpact: "Lets you demo tangible business value to non-technical stakeholders within days—and when a demo breaks, traces tell you in 30 seconds what failed."
+      },
+      {
+        week: 10,
+        phase: 2,
+        title: "Mini-Capstone 2 — Enterprise RAG Defense",
+        curriculum: "FDE + Phase 2 Systems & Retrieval Synthesis",
+        milestone: "Mini-Capstone 2",
+        concepts: [
+          { title: "End-to-end multi-tenant hybrid RAG deployment on messy docs", links: [L("Docling Docs", "https://docling-project.github.io/docling/", "Free OSS"), L("BGE v2-M3", "https://huggingface.co/BAAI/bge-reranker-v2-m3", "Open Weights")] },
+          { title: "C4 / Mermaid system architecture documentation", links: [L("OpenTelemetry", "https://opentelemetry.io/docs/", "Free OSS")] },
+          { title: "Quantitative 150-query RAG evaluation & zero-leakage RBAC proof", links: [L("Langfuse Docs", "https://langfuse.com/docs", "Free OSS"), L("Cohere Rerank", "https://docs.cohere.com/docs/rerank", "Free Docs")] }
+        ],
+        projectTitle: "Mini-Capstone 2: Audited Enterprise RAG System",
+        projectDescription: "Deploy your end-to-end multi-tenant RAG system on messy documents with hybrid search, re-ranking, RBAC, inline citations, and distributed tracing. Produce a C4/Mermaid architecture diagram and a 150-query Evaluation Report.",
+        deliverables: [
+          "Deployed multi-tenant RAG system with hybrid search, rerank & RBAC",
+          "Clean System Architecture Diagram (C4 / Mermaid)",
+          "150-query Eval Report (retrieval recall, groundedness, p95 latency)",
+          "Audited RBAC test matrix confirming zero cross-tenant leakage"
+        ],
+        jobImpact: "Proves you can ship and defend a production-grade internal knowledge platform with real security boundaries and quantitative quality proofs."
+      },
+      {
+        week: 11,
+        phase: 3,
+        title: "Distributed Systems & Cloud-Native Foundations",
+        curriculum: "B.Tech (Dist. Systems) + M.Tech (Track B: Systems/Cloud)",
+        milestone: "",
+        concepts: [
+          { title: "Replication, sharding & CAP theorem trade-offs", links: [L("DDIA 2nd Ed.", "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/", "Book")] },
+          { title: "Consensus intuition (Raft, leader election & split-brain)", links: [L("MIT 6.5840", "https://pdos.csail.mit.edu/6.824/", "Free")] },
+          { title: "Idempotency keys & at-least-once delivery semantics", links: [L("DDIA 2nd Ed.", "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/", "Book")] },
+          { title: "Dead-letter queues (DLQs), backpressure & event-driven workers", links: [L("DDIA 2nd Ed.", "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/", "Book"), L("MIT 6.5840", "https://pdos.csail.mit.edu/6.824/", "Free")] }
+        ],
+        projectTitle: "Fault-Tolerant Async Document Processing Queue",
+        projectDescription: "Re-architect your ingestion pipeline as a distributed worker system (Redis/RabbitMQ + worker pool + PostgreSQL). Implement idempotent job processing, exponential retries, a dead-letter queue for corrupted PDFs, and simulate mid-job worker crashes to prove zero data loss or duplicate indexing.",
+        deliverables: [
+          "Distributed worker architecture (Redis/RabbitMQ + Postgres)",
+          "Idempotency key enforcement preventing duplicate chunk indexing",
+          "Exponential retry policy + Dead-Letter Queue for corrupted PDFs",
+          "Chaos test report surviving simulated mid-job worker crashes"
+        ],
+        jobImpact: "Directly prepares you for senior/staff backend design reviews and prevents silent data corruption when production pipelines fail halfway through."
+      },
+      {
+        week: 12,
+        phase: 3,
+        title: "Deep Learning Essentials, Fine-Tuning & Inference Economics",
+        curriculum: "M.Tech (Track A: DL / LLMs) + FDE",
+        milestone: "",
+        concepts: [
+          { title: "Transformer attention & KV-cache mechanics from scratch", links: [L("Karpathy Zero to Hero", "https://karpathy.ai/zero-to-hero.html", "Free")] },
+          { title: "GPU memory math (FP16 vs. INT8/INT4 quantization & VRAM sizing)", links: [L("vLLM Docs", "https://docs.vllm.ai/", "Free OSS"), L("AI Engineering (Ch. 9)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Fine-tuning vs. RAG vs. prompting decision matrix", links: [L("AI Engineering (Ch. 7–8)", "https://github.com/chiphuyen/aie-book", "Repo / Book")] },
+          { title: "Dataset curation, teacher-student distillation & LoRA/QLoRA", links: [L("Unsloth Docs", "https://docs.unsloth.ai/", "Free OSS")] },
+          { title: "Serving open-weights models with vLLM & throughput tuning", links: [L("vLLM Docs", "https://docs.vllm.ai/", "Free OSS")] }
+        ],
+        projectTitle: "Distillation & LoRA Fine-Tuning Benchmark",
+        projectDescription: "Take a narrow, high-volume classification/extraction task solved by a frontier model. Curate a 1,000-example dataset, fine-tune a 7B–8B open-weights model via QLoRA/Unsloth, serve it with vLLM, and write a Cost-Benefit Memo comparing accuracy, latency, and break-even monthly token volume.",
+        deliverables: [
+          "Curated 1,000-example training/eval dataset for a narrow task",
+          "QLoRA fine-tuned 7B–8B model trained via Unsloth",
+          "vLLM serving deployment with latency & tokens/sec benchmarks",
+          "Cost-Benefit Memo showing break-even monthly volume vs. frontier API"
+        ],
+        jobImpact: "Gives you hard numbers to shut down premature fine-tuning pitches—and the GPU/LoRA skills to slash API bills by 80%+ when high-volume narrow tasks justify a custom model."
+      },
+      {
+        week: 13,
+        phase: 3,
+        title: "Deploying AI in Production (Cloud, CI/CD & Kubernetes)",
+        curriculum: "FDE + B.Tech (Cloud Computing / DevOps)",
+        milestone: "",
+        concepts: [
+          { title: "Cloud-native infrastructure (AWS/GCP/Azure) & IaC (Terraform)", links: [L("Kubernetes Docs", "https://kubernetes.io/docs/home/", "Free")] },
+          { title: "Kubernetes deployments, HPA autoscaling & readiness probes", links: [L("Kubernetes Docs", "https://kubernetes.io/docs/home/", "Free")] },
+          { title: "Secrets management (Vault/KMS) & OAuth2/OIDC authentication", links: [L("Kubernetes Docs", "https://kubernetes.io/docs/home/", "Free")] },
+          { title: "Blue-green / canary deployments, 1-command rollbacks & SSE tuning", links: [L("Kubernetes Docs", "https://kubernetes.io/docs/home/", "Free")] }
+        ],
+        projectTitle: "Zero-Downtime Cloud Deployment Pipeline",
+        projectDescription: "Deploy your RAG/Agent microservice to a managed cloud cluster (or local Kind/k3s + Terraform) with GitHub Actions CI/CD, automated eval gates on PR, externalized secrets, health checks, Prometheus/Grafana dashboards, and a documented 1-command rollback test.",
+        deliverables: [
+          "Terraform / Kubernetes manifests with HPA and readiness/liveness probes",
+          "GitHub Actions CI/CD pipeline with PR eval release gates",
+          "Externalized secrets + OAuth2/OIDC auth integration",
+          "Prometheus/Grafana dashboard + documented 1-command rollback test"
+        ],
+        jobImpact: "Removes your dependence on DevOps teams to ship and debug production releases—a defining trait of a high-impact Forward Deployed Engineer."
+      },
+      {
+        week: 14,
+        phase: 3,
+        title: "Cost, Latency & Scale Engineering",
+        curriculum: "FDE + M.Tech (Systems Performance)",
+        milestone: "",
+        concepts: [
+          { title: "Token economics (prefill vs. decode costs & prompt caching)", links: [L("LiteLLM Proxy Docs", "https://docs.litellm.ai/docs/proxy/caching_semantic", "Free OSS")] },
+          { title: "Semantic caching using Redis vector similarity", links: [L("Redis Semantic Cache", "https://redis.io/docs/latest/develop/use-cases/semantic-cache/", "Free")] },
+          { title: "Dynamic model routing (cascading small models to frontier models)", links: [L("LiteLLM Proxy Docs", "https://docs.litellm.ai/docs/proxy/caching_semantic", "Free OSS")] },
+          { title: "Per-tenant token rate limiting & load testing (k6 / Locust)", links: [L("Grafana k6 Docs", "https://grafana.com/docs/k6/latest/", "Free OSS"), L("Locust Docs", "https://docs.locust.io/", "Free OSS")] }
+        ],
+        projectTitle: "Smart AI Gateway & Load Test Report",
+        projectDescription: "Build an AI Gateway proxy featuring: (1) Redis semantic cache for repeated queries, (2) dynamic complexity router sending simple queries to a small model and complex ones to a frontier model, and (3) per-tenant token rate limiting. Run a k6 load test at 50 concurrent users and document cost-per-1K-requests and p95 latency reduction.",
+        deliverables: [
+          "AI Gateway proxy with Redis vector semantic cache",
+          "Dynamic complexity router (small vs. frontier model cascade)",
+          "Per-tenant token rate limiter with graceful 429 handling",
+          "k6/Locust load test report at 50 concurrent users (cost/1K & p95 diff)"
+        ],
+        jobImpact: "Turns unprofitable prototypes into scalable products—helping you lead cost-optimization initiatives that leadership notices immediately."
+      },
+      {
+        week: 15,
+        phase: 3,
+        title: "Enterprise Integration & Applied Security / Responsible AI",
+        curriculum: "B.Tech (InfoSec) + M.Tech (Track D: Cybersecurity) + FDE",
+        milestone: "",
+        concepts: [
+          { title: "Legacy SQL / CRM / ERP integration (webhooks, CDC, sync jobs) & VPCs", links: [L("MCP Official Docs", "https://modelcontextprotocol.io/", "Free")] },
+          { title: "Applied cryptography (TLS, envelope encryption, KMS, JWT signing)", links: [L("Real-World Cryptography", "https://www.manning.com/books/real-world-cryptography", "Book")] },
+          { title: "Automated PII redaction & re-hydration (Microsoft Presidio)", links: [L("Microsoft Presidio", "https://github.com/data-privacy-stack/presidio", "Free OSS")] },
+          { title: "Defending OWASP GenAI LLM Top 10 (2026) threats", links: [L("OWASP LLM Top 10 (2026)", "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/", "Free")] },
+          { title: "Defending OWASP Top 10 for Agentic Apps (2026) & immutable audits", links: [L("OWASP Agentic Top 10", "https://genai.owasp.org/top-10-for-agentic-applications-2026/", "Free")] }
+        ],
+        projectTitle: "Zero-Trust Guardrailed Enterprise Connector",
+        projectDescription: "Build an integration layer connecting your agent to a mock CRM/SQL DB with: (1) automated PII redaction before outbound LLM calls + re-hydration, (2) least-privilege short-lived MCP tool credentials, (3) an immutable audit log, and (4) an automated red-team suite of 50 prompt-injection/exfiltration attacks.",
+        deliverables: [
+          "Microsoft Presidio PII redaction & re-hydration middleware",
+          "Short-lived least-privilege credentials for MCP tool execution",
+          "Immutable audit log (query, retrieved chunk IDs, tool calls)",
+          "50-case automated prompt-injection & data-exfiltration test suite"
+        ],
+        jobImpact: "Makes you the engineer InfoSec and Legal actually trust. Understanding least-privilege agent identity and audit lineage closes enterprise blockers weeks faster."
+      },
+      {
+        week: 16,
+        phase: 3,
+        title: "Solution Design, Incident War Rooms & Mini-Capstone 3",
+        curriculum: "FDE + B.Tech (Software Engineering & SRE)",
+        milestone: "Mini-Capstone 3",
+        concepts: [
+          { title: "Writing crisp PRDs & Solution Architecture Docs (SADs)", links: [L("Pragmatic Engineer RFCs", "https://blog.pragmaticengineer.com/scaling-engineering-teams-via-writing-things-down-rfcs/", "Free")] },
+          { title: "Communicating trade-offs via Architecture Decision Records (ADRs)", links: [L("ADR Hub", "https://adr.github.io/", "Free")] },
+          { title: "Managing scope creep & running incident war rooms / postmortems", links: [L("Google SRE Book", "https://sre.google/sre-book/table-of-contents/", "Free")] },
+          { title: "Regulated VPC isolation, PII masking & Risk Registers (HIPAA/RBI/SOC2)", links: [L("Microsoft Presidio", "https://github.com/data-privacy-stack/presidio", "Free OSS")] }
+        ],
+        projectTitle: "Mini-Capstone 3: Regulated Industry Rebuild (Banking or Healthcare)",
+        projectDescription: "Take an existing generic RAG/Agent demo and re-architect it for a regulated environment (HIPAA/RBI/SOC2 constraints) with VPC isolation architecture, PII masking, immutable audit logging, and a formal Risk Register.",
+        deliverables: [
+          "Solution Architecture Doc (SAD) with VPC isolation topology",
+          "PII masking & immutable compliance audit logging active",
+          "Formal Risk Register with mitigations and residual risk owners",
+          "Blameless postmortem template & incident severity matrix"
+        ],
+        jobImpact: "Elevates you from coder to technical owner—able to write crisp solution docs, push back on scope creep, and run calm production incident rooms."
+      },
+      {
+        week: 17,
+        phase: 3,
+        title: "Mini-Capstone 4 — Live Security & Governance Audit",
+        curriculum: "FDE + Applied Security & Responsible AI",
+        milestone: "Mini-Capstone 4",
+        concepts: [
+          { title: "Mapping live LLM apps against OWASP GenAI LLM Top 10 (2026)", links: [L("OWASP LLM Top 10 (2026)", "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/", "Free")] },
+          { title: "Auditing agentic tool boundaries against OWASP Agentic Top 10", links: [L("OWASP Agentic Top 10", "https://genai.owasp.org/top-10-for-agentic-applications-2026/", "Free")] },
+          { title: "Red-teaming execution, severity scoring & remediation verification", links: [L("OWASP LLM Top 10 (2026)", "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/", "Free")] }
+        ],
+        projectTitle: "Mini-Capstone 4: Live Security & Governance Audit",
+        projectDescription: "Execute an end-to-end red-team and governance audit against your live LLM application mapped directly to the OWASP GenAI LLM Top 10 (2026) and OWASP Agentic Top 10, producing a remediation report and fixing every High/Critical finding.",
+        deliverables: [
+          "Full OWASP LLM & Agentic Top 10 (2026) audit checklist & findings",
+          "Live red-team attack transcripts & vulnerability severity scores",
+          "Code patches resolving 100% of High/Critical security findings",
+          "Re-test verification report signed off for CISO review"
+        ],
+        jobImpact: "Unblocks CISO and InfoSec reviews—the #1 bottleneck in enterprise AI deals—by proving proactive threat modeling and verified remediation."
+      },
+      {
+        week: 18,
+        phase: 4,
+        title: "Vertical Reference Architectures & Domain Playbooks",
+        curriculum: "FDE + M.Tech (Domain Electives)",
+        milestone: "",
+        concepts: [
+          { title: "FinTech reference architecture (real-time fraud & compliance pipelines)", links: [L("How to Read a Paper", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] },
+          { title: "Clinical Healthcare RAG with strict abstention & safety policies", links: [L("How to Read a Paper", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] },
+          { title: "Intelligent multilingual enterprise support routing patterns", links: [L("How to Read a Paper", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] },
+          { title: "Domain-specific failure modes, SLAs & regulatory guardrails", links: [L("How to Read a Paper", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] }
+        ],
+        projectTitle: "Vertical Domain Playbook Blueprint",
+        projectDescription: "Select one target vertical (e.g., FinTech Fraud/Compliance or Clinical Healthcare RAG). Design a complete domain-specific reference architecture including abstention policies, compliance constraints, latency SLAs, and domain evaluation rubrics.",
+        deliverables: [
+          "Domain Reference Architecture diagram tailored to chosen vertical",
+          "Strict abstention / escalation policy for low-confidence queries",
+          "Domain-specific failure taxonomy & golden test rubric",
+          "Stakeholder ROI & operational SLA specification"
+        ],
+        jobImpact: "Gives you battle-tested vertical blueprints so you can enter domain-specific client engagements speaking the customer's language from day one."
+      },
+      {
+        week: 19,
+        phase: 4,
+        title: "M.Tech Research Literacy & Paper-to-Production Benchmarking",
+        curriculum: "M.Tech (Research Methodology & Seminar) + FDE",
+        milestone: "",
+        concepts: [
+          { title: "The 3-pass method for reading top systems & AI papers (NeurIPS, OSDI, SOSP)", links: [L("S. Keshav (PDF)", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] },
+          { title: "Dissecting retrieval & agent verification claims vs. real-world assumptions", links: [L("S. Keshav (PDF)", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] },
+          { title: "Controlled A/B experimental design & ablation benchmarking", links: [L("S. Keshav (PDF)", "http://ccr.sigcomm.org/online/files/p83-keshavA.pdf", "Free PDF")] }
+        ],
+        projectTitle: "Paper-to-Production Controlled Benchmark",
+        projectDescription: "Read 2 recent top-tier production/research papers on retrieval or agent verification in your Week 18 vertical, implement one technique from a paper inside your stack, and run a controlled A/B benchmark proving whether the paper's claims hold up on your noisy dataset.",
+        deliverables: [
+          "3-pass structured reading notes on 2 recent NeurIPS/ICML/OSDI/SOSP papers",
+          "Working implementation of one paper technique inside your stack",
+          "Controlled A/B benchmark comparing baseline vs. paper technique",
+          "Engineering verdict memo (adopt, adapt, or reject with data)"
+        ],
+        jobImpact: "Separates engineers who blindly copy hype threads from principal-level builders who can validate cutting-edge research under real-world constraints."
+      },
+      {
+        week: 20,
+        phase: 4,
+        title: "AI Product Sense & Platform Feedback Loops",
+        curriculum: "FDE + Product Engineering",
+        milestone: "",
+        concepts: [
+          { title: "Operating as 'eyes and ears in the field' for product discovery", links: [L("INSPIRED (SVPG)", "https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/", "Book")] },
+          { title: "Separating customer-specific config vs. custom code vs. core platform", links: [L("INSPIRED (SVPG)", "https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/", "Book")] },
+          { title: "Declarative multi-tenant YAML/JSON configuration templates", links: [L("Pragmatic Engineer RFCs", "https://blog.pragmaticengineer.com/scaling-engineering-teams-via-writing-things-down-rfcs/", "Free")] },
+          { title: "Writing high-leverage Product Feedback RFCs from field learnings", links: [L("Pragmatic Engineer RFCs", "https://blog.pragmaticengineer.com/scaling-engineering-teams-via-writing-things-down-rfcs/", "Free")] }
+        ],
+        projectTitle: "Configuration-Driven Multi-Customer Template",
+        projectDescription: "Refactor your codebase so onboarding a second customer vertical requires changing only declarative YAML/JSON config files (prompts, tool permissions, eval rubrics, routing thresholds) with zero core code forks. Write a Product Feedback RFC proposing two core platform abstractions.",
+        deliverables: [
+          "Declarative YAML/JSON schema for prompts, RBAC, tools & routing",
+          "Second customer vertical onboarded with zero core code forks",
+          "Automated config-validation test suite",
+          "Product Feedback RFC proposing 2 reusable platform primitives"
+        ],
+        jobImpact: "Directly mirrors the highest-value FDE superpower—turning bespoke consulting engagements into scalable, reusable product leverage."
+      },
+      {
+        week: 21,
+        phase: 4,
+        title: "Executive Demo Craft, UAT & Operational Handover",
+        curriculum: "FDE + SRE Operational Excellence",
+        milestone: "",
+        concepts: [
+          { title: "Executive storytelling (business outcomes, ROI & risk vs. tech trivia)", links: [L("ADR Hub", "https://adr.github.io/", "Free")] },
+          { title: "Designing User Acceptance Testing (UAT) checklists & sign-off reports", links: [L("Google SRE Book", "https://sre.google/sre-book/table-of-contents/", "Free")] },
+          { title: "Writing actionable On-Call Support Runbooks for AI failure alerts", links: [L("Google SRE Book", "https://sre.google/sre-book/table-of-contents/", "Free")] },
+          { title: "Compiling complete Architecture Decision Record (ADR) handover logs", links: [L("ADR Hub", "https://adr.github.io/", "Free")] }
+        ],
+        projectTitle: "Complete Enterprise Handover Package",
+        projectDescription: "Create a production-grade handover kit: (1) a 5-minute recorded C-suite outcome demo, (2) a UAT checklist and sign-off report, (3) an On-Call Runbook covering top 5 AI failure alerts, and (4) a consolidated ADR log.",
+        deliverables: [
+          "5-minute recorded C-suite outcome demo (focused on ROI & KPIs)",
+          "UAT test checklist & formal client sign-off report",
+          "On-Call Runbook (LLM outage, DB latency, eval drift, prompt injection, budget breach)",
+          "Consolidated Architecture Decision Record (ADR) log"
+        ],
+        jobImpact: "Equips you to present confidently to Directors, VPs, and clients—and ensures projects you hand off don't bounce back to you at 2 AM."
+      },
+      {
+        week: 22,
+        phase: 4,
+        title: "Final Capstone Pt. 1 — Enterprise Scope & Solution Design",
+        curriculum: "Final Capstone (B.Tech + M.Tech + FDE Synthesis)",
+        milestone: "Final Capstone: Scope",
+        concepts: [
+          { title: "Enterprise vertical scoping & stakeholder Discovery Brief", links: [L("INSPIRED (SVPG)", "https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/", "Book")] },
+          { title: "Production PRD & Solution Architecture Doc (SAD)", links: [L("Pragmatic Engineer RFCs", "https://blog.pragmaticengineer.com/scaling-engineering-teams-via-writing-things-down-rfcs/", "Free")] },
+          { title: "Formal Risk Register, ADRs & Golden Evaluation Specification", links: [L("ADR Hub", "https://adr.github.io/", "Free")] }
+        ],
+        projectTitle: "Final Capstone: Enterprise Discovery, PRD & Architecture Spec",
+        projectDescription: "Select a target enterprise vertical (e.g., Multi-Tenant Banking Compliance & Fraud Investigator or Clinical Prior-Authorization Assistant). Write the Discovery Brief, PRD, Solution Architecture Doc, Risk Register, and Golden Evaluation Spec.",
+        deliverables: [
+          "Discovery Brief with target vertical workflows & KPIs",
+          "Complete PRD & Solution Architecture Doc (C4 diagrams + data flows)",
+          "Compliance Risk Register & initial ADRs",
+          "Golden Evaluation Specification & acceptance thresholds"
+        ],
+        jobImpact: "Demonstrates principal-level upfront architecture discipline—aligning business, security, and engineering stakeholders before writing production code."
+      },
+      {
+        week: 23,
+        phase: 4,
+        title: "Final Capstone Pt. 2 — Build, Harden & Load Test",
+        curriculum: "Final Capstone (Full-Stack AI Systems & Security)",
+        milestone: "Final Capstone: Build",
+        concepts: [
+          { title: "Full messy-doc hybrid RAG with RBAC & inline citations", links: [L("Langfuse Docs", "https://langfuse.com/docs", "Free OSS")] },
+          { title: "MCP-connected agent workflows with HITL approvals", links: [L("MCP Official Docs", "https://modelcontextprotocol.io/", "Free")] },
+          { title: "Semantic caching, dynamic model routing & k6 load testing", links: [L("Redis Semantic Cache", "https://redis.io/docs/latest/develop/use-cases/semantic-cache/", "Free"), L("Grafana k6", "https://grafana.com/docs/k6/latest/", "Free OSS")] },
+          { title: "OWASP 2026 security controls, observability traces & CI/CD", links: [L("OWASP LLM Top 10", "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/", "Free"), L("Kubernetes Docs", "https://kubernetes.io/docs/home/", "Free")] }
+        ],
+        projectTitle: "Final Capstone: Production Hardened Enterprise System",
+        projectDescription: "Implement the complete production system—messy document ingestion, hybrid RAG with RBAC, MCP-connected agent workflows with HITL, semantic caching/routing gateway, OWASP 2026 security controls, observability traces, CI/CD, and load testing.",
+        deliverables: [
+          "End-to-end deployed system (RAG + RBAC + MCP Agent + HITL)",
+          "AI Gateway with semantic cache, routing & unit-economics dashboard",
+          "OWASP 2026 red-team suite & observability traces passing in CI/CD",
+          "k6 load test report verifying p95 latency and throughput SLAs"
+        ],
+        jobImpact: "Produces a flagship, production-grade portfolio system proving full-stack mastery across CS fundamentals, distributed systems, RAG/agents, and enterprise security."
+      },
+      {
+        week: 24,
+        phase: 4,
+        title: "Final Capstone Pt. 3 — UAT, Handover & Live SME Defense",
+        curriculum: "Final Capstone (Executive Delivery & Defense)",
+        milestone: "Final Capstone: Defense",
+        concepts: [
+          { title: "Final UAT report & production operational runbook sign-off", links: [L("Google SRE Book", "https://sre.google/sre-book/table-of-contents/", "Free")] },
+          { title: "10-minute C-suite executive pitch (ROI, metrics & rollout)", links: [L("Google SRE Book", "https://sre.google/sre-book/table-of-contents/", "Free")] },
+          { title: "Live SME defense of architecture, evals, unit economics & security", links: [L("Google SRE Book", "https://sre.google/sre-book/table-of-contents/", "Free")] }
+        ],
+        projectTitle: "Final Capstone: Executive Handover & Live CTO/CISO Defense",
+        projectDescription: "Finalize the UAT report, operational runbook, and 10-minute executive pitch. Defend your architecture, trade-offs, eval metrics, unit economics, and security posture live (recorded or in front of a senior peer/mentor acting as CTO + CISO).",
+        deliverables: [
+          "Completed UAT sign-off report & operational support runbook",
+          "10-minute executive pitch deck & recorded demo",
+          "Live CTO + CISO Q&A defense covering trade-offs, cost & security",
+          "Public/private portfolio README tying all 24 weeks together"
+        ],
+        jobImpact: "Cements your readiness for Senior/Staff Forward Deployed Engineer roles—proving you can take an ambiguous enterprise problem from discovery all the way to executive handover."
+      }
+    ];
+
+    // Attach synced curated learning materials to every week from MASTER_RESOURCES
+    const CURRICULUM = RAW_CURRICULUM.map(w => ({
+      ...w,
+      resources: MASTER_RESOURCES.filter(r => r.weeks.includes(w.week))
+    }));
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT, AUTHENTICATION & AUTOSAVE PERSISTENCE
+    // =========================================================================
+    const STORAGE_PREFIX = "fde_master_lms_v4_";
+    const LAST_ACCOUNT_KEY = "fde_master_lms_v4_last_uid";
+    const LOCAL_USERS_KEY = "fde_master_lms_v4_local_users";
+    const LOCAL_SESSION_KEY = "fde_master_lms_v4_local_session";
+
+    function createDefaultWeekState() {
+      return {
+        status: "not_started", // not_started | in_progress | completed
+        hours: 0,
+        cadence: { mon_tue: false, wed_fri: false, sat: false, sun: false },
+        concepts: {},
+        projectDone: false,
+        deliverables: {},
+        prUrl: "",
+        adrNotes: "",
+        jobNotes: ""
+      };
+    }
+
+    function createDefaultState() {
+      const weeks = {};
+      CURRICULUM.forEach(w => { weeks[w.week] = createDefaultWeekState(); });
+      return {
+        theme: "dark",
+        activeTab: "dashboard",
+        activeWeek: 1,
+        weeks,
+        resources: {},
+        updatedAt: 0
+      };
+    }
+
+    let state = createDefaultState();
+    let uiFilters = {
+      sidebarSearch: "",
+      sidebarPhase: "all",
+      sidebarStatus: "all",
+      sidebarOpenMobile: false,
+      resSearch: "",
+      resPhase: "all",
+      resAccess: "all",
+      resStatus: "all"
+    };
+
+    // Firebase, Auth & Autosave runtime state
+    let db = null;
+    let auth = null;
+    let currentUser = null;        // Firebase user OR local account object
+    let firebaseCloudEnabled = false;
+    let emailAuthProviderAvailable = false;
+    let saveTimer = null;
+    let hasPendingCloudWrite = false;
+    let lastSyncMode = "local";
+    let unsubscribeSnapshot = null;
+    let activeAuthModalMode = "login"; // login | signup | reset
+    let pendingLocalReset = null;      // { email, code, expiresAt }
+
+    function resolveFirebaseConfig() {
+      if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
+        return USER_FIREBASE_CONFIG;
+      }
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const parsed = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {
+        console.warn("Could not parse __firebase_config:", e);
+      }
+      return null;
+    }
+
+    function getCurrentAccountKey() {
+      if (currentUser && currentUser.uid) return currentUser.uid;
+      try {
+        return localStorage.getItem(LAST_ACCOUNT_KEY) || "guest";
+      } catch {
+        return "guest";
+      }
+    }
+
+    function getStorageKey(uid = getCurrentAccountKey()) {
+      return `${STORAGE_PREFIX}progress_${uid}`;
+    }
+
+    function formatSavedTime(ts) {
+      if (!ts) return "";
+      try {
+        return "· " + new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    function updateSyncBadge(mode, text, ts = state.updatedAt) {
+      lastSyncMode = mode;
+      const badge = document.getElementById("syncBadge");
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      const timeEl = document.getElementById("syncTime");
+      if (!dot || !label || !badge) return;
+
+      label.textContent = text;
+      if (timeEl) {
+        timeEl.textContent = mode === "saving" ? "" : formatSavedTime(ts);
+      }
+
+      dot.className = "w-2 h-2 rounded-full " + (
+        mode === "cloud" ? "bg-emerald-500" :
+        mode === "saving" ? "bg-amber-400 animate-pulse" :
+        mode === "error" ? "bg-rose-500" :
+        "bg-sky-500"
+      );
+
+      if (mode === "error") {
+        badge.classList.add("border-rose-500/50", "text-rose-600", "dark:text-rose-300", "cursor-pointer", "hover:bg-rose-500/10");
+      } else {
+        badge.classList.remove("border-rose-500/50", "text-rose-600", "dark:text-rose-300", "cursor-pointer", "hover:bg-rose-500/10");
+      }
+    }
+
+    function updateAuthUI() {
+      const avatar = document.getElementById("authAvatar");
+      const label = document.getElementById("authBtnLabel");
+      const signOutBtn = document.getElementById("signOutBtn");
+      const providerBadge = document.getElementById("authProviderBadge");
+
+      if (providerBadge) {
+        providerBadge.textContent = firebaseCloudEnabled
+          ? "Backend: Firebase Cloud Auth"
+          : "Backend: Local Browser Accounts";
+      }
+
+      if (currentUser && !currentUser.isAnonymous && currentUser.email) {
+        const display = currentUser.displayName || currentUser.email.split("@")[0];
+        if (avatar) avatar.textContent = display.charAt(0).toUpperCase();
+        if (label) label.textContent = display;
+        if (signOutBtn) signOutBtn.classList.remove("hidden");
+      } else {
+        if (avatar) avatar.textContent = "G";
+        if (label) label.textContent = "Sign In";
+        if (signOutBtn) signOutBtn.classList.add("hidden");
+      }
+    }
+
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      const toastDot = document.getElementById("toastDot");
+      toastMsg.textContent = msg;
+      toastDot.className = "w-2 h-2 rounded-full " + (type === "error" ? "bg-rose-500" : "bg-emerald-400");
+      toast.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2800);
+    }
+
+    function getSerializableState() {
+      return {
+        theme: state.theme,
+        activeTab: state.activeTab,
+        activeWeek: state.activeWeek,
+        weeks: state.weeks,
+        resources: state.resources,
+        updatedAt: state.updatedAt
+      };
+    }
+
+    function saveToLocal(uid = getCurrentAccountKey()) {
+      try {
+        localStorage.setItem(getStorageKey(uid), JSON.stringify(getSerializableState()));
+        localStorage.setItem(LAST_ACCOUNT_KEY, uid);
+      } catch (e) {
+        console.warn("localStorage unavailable:", e);
+      }
+    }
+
+    function mergeState(incoming) {
+      if (!incoming || typeof incoming !== "object") return;
+      if (incoming.theme === "dark" || incoming.theme === "light") state.theme = incoming.theme;
+      if (["dashboard", "tracker", "resources", "scope"].includes(incoming.activeTab)) {
+        state.activeTab = incoming.activeTab;
+      }
+      if (incoming.activeWeek >= 1 && incoming.activeWeek <= 24) state.activeWeek = incoming.activeWeek;
+      if (typeof incoming.updatedAt === "number") state.updatedAt = incoming.updatedAt;
+      if (incoming.resources && typeof incoming.resources === "object") {
+        state.resources = { ...state.resources, ...incoming.resources };
+      }
+      if (incoming.weeks && typeof incoming.weeks === "object") {
+        CURRICULUM.forEach(w => {
+          const wData = incoming.weeks[w.week] || incoming.weeks[String(w.week)];
+          if (wData) {
+            state.weeks[w.week] = {
+              ...createDefaultWeekState(),
+              ...wData,
+              cadence: { ...createDefaultWeekState().cadence, ...(wData.cadence || {}) },
+              concepts: { ...(wData.concepts || {}) },
+              deliverables: { ...(wData.deliverables || {}) }
+            };
+            autoUpdateWeekStatus(w.week);
+          }
+        });
+      }
+    }
+
+    function loadFromLocal(uid = getCurrentAccountKey()) {
+      try {
+        const raw =
+          localStorage.getItem(getStorageKey(uid)) ||
+          localStorage.getItem("fde_master_lms_v3") ||
+          localStorage.getItem("fde_master_lms_v1_state");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = createDefaultState();
+          mergeState(parsed);
+          return true;
+        }
+      } catch (e) {
+        console.warn("Could not parse local state:", e);
+      }
+      return false;
+    }
+
+    function getFirestoreDocRef(uid) {
+      const appId = typeof __app_id !== "undefined" ? __app_id : "fde-master-lms";
+      return doc(db, "artifacts", appId, "users", uid, "lms_progress", "roadmap_v1");
+    }
+
+    async function writeToFirestoreNow() {
+      if (!firebaseCloudEnabled || !currentUser || currentUser.isLocal || !db) {
+        updateSyncBadge("local", "Auto-saved Locally", state.updatedAt);
+        return;
+      }
+      clearTimeout(saveTimer);
+      hasPendingCloudWrite = false;
+      updateSyncBadge("saving", "Autosaving...");
+      try {
+        const ref = getFirestoreDocRef(currentUser.uid);
+        await setDoc(ref, {
+          payload: JSON.stringify(getSerializableState()),
+          updatedAt: state.updatedAt
+        }, { merge: true });
+        updateSyncBadge("cloud", "Cloud Auto-saved ✓", state.updatedAt);
+      } catch (err) {
+        console.warn("Cloud autosave failed, retained locally:", err);
+        hasPendingCloudWrite = true;
+        updateSyncBadge("error", "Sync Error — Retry", state.updatedAt);
+      }
+    }
+
+    // Immediate autosave for every checkbox, hours click, week switch, and theme toggle
+    function saveImmediate() {
+      state.updatedAt = Date.now();
+      saveToLocal();
+      if (firebaseCloudEnabled && currentUser && !currentUser.isLocal && db) {
+        writeToFirestoreNow();
+      } else {
+        updateSyncBadge("local", "Auto-saved Locally", state.updatedAt);
+      }
+    }
+
+    // Instant local autosave + 350ms debounced Cloud write for text journals & URLs
+    function saveDebounced() {
+      state.updatedAt = Date.now();
+      saveToLocal();
+      if (firebaseCloudEnabled && currentUser && !currentUser.isLocal && db) {
+        hasPendingCloudWrite = true;
+        updateSyncBadge("saving", "Autosaving...");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          writeToFirestoreNow();
+        }, 350);
+      } else {
+        updateSyncBadge("local", "Auto-saved Locally", state.updatedAt);
+      }
+    }
+
+    // Guarantee pending writes flush before tab hide / refresh / close
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        saveToLocal();
+        if (hasPendingCloudWrite) writeToFirestoreNow();
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      saveToLocal();
+      if (hasPendingCloudWrite) writeToFirestoreNow();
+    });
+    window.addEventListener("beforeunload", () => {
+      saveToLocal();
+      if (hasPendingCloudWrite) writeToFirestoreNow();
+    });
+
+    async function hydrateFromFirestore(user) {
+      if (!user || user.isLocal || !db) return;
+      const uid = user.uid;
+      const ref = getFirestoreDocRef(uid);
+
+      // Load this user's local cache first (never bleed another user's state)
+      state = createDefaultState();
+      const hadLocal = loadFromLocal(uid);
+      const localUpdatedAt = hadLocal ? (state.updatedAt || 0) : 0;
+
+      try {
+        const snap = await getDoc(ref);
+        if (snap.exists() && snap.data().payload) {
+          const remoteData = JSON.parse(snap.data().payload);
+          const remoteUpdatedAt = remoteData.updatedAt || snap.data().updatedAt || 0;
+
+          if (remoteUpdatedAt >= localUpdatedAt || localUpdatedAt === 0) {
+            state = createDefaultState();
+            mergeState(remoteData);
+            state.updatedAt = remoteUpdatedAt || Date.now();
+            saveToLocal(uid);
+            updateSyncBadge("cloud", "Cloud Auto-saved ✓", state.updatedAt);
+          } else {
+            await writeToFirestoreNow();
+          }
+        } else if (localUpdatedAt > 0) {
+          await writeToFirestoreNow();
+        } else {
+          updateSyncBadge("cloud", "Cloud Ready ✓", state.updatedAt);
+        }
+
+        applyTheme();
+        render();
+
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
+          if (!docSnap.exists() || !docSnap.data().payload) return;
+          const remote = JSON.parse(docSnap.data().payload);
+          const remoteTs = remote.updatedAt || docSnap.data().updatedAt || 0;
+          if (remoteTs > (state.updatedAt || 0)) {
+            state = createDefaultState();
+            mergeState(remote);
+            state.updatedAt = remoteTs;
+            saveToLocal(uid);
+            applyTheme();
+            render();
+            updateSyncBadge("cloud", "Cloud Auto-saved ✓", state.updatedAt);
+          }
+        }, (err) => {
+          console.warn("Firestore snapshot error:", err);
+          updateSyncBadge("error", "Sync Error — Retry", state.updatedAt);
+        });
+      } catch (err) {
+        console.warn("Firestore hydration failed, using local cache:", err);
+        applyTheme();
+        render();
+        updateSyncBadge("local", "Auto-saved Locally", state.updatedAt);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Local Account Fallback Helpers (SHA-256 hashed credentials for offline/local use)
+    // -------------------------------------------------------------------------
+    async function hashPassword(password, salt) {
+      const input = `${salt}:${password}`;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {
+        console.warn("WebCrypto unavailable, using fallback hash");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function getLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalUsers(users) {
+      try {
+        localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+      } catch (e) {
+        console.warn("Could not save local users:", e);
+      }
+    }
+
+    function setLocalSession(userObj) {
+      currentUser = userObj;
+      try {
+        if (userObj) {
+          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(userObj));
+          localStorage.setItem(LAST_ACCOUNT_KEY, userObj.uid);
+        } else {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+        }
+      } catch (e) {
+        console.warn("Session storage unavailable:", e);
+      }
+      state = createDefaultState();
+      loadFromLocal(getCurrentAccountKey());
+      updateAuthUI();
+      applyTheme();
+      render();
+      updateSyncBadge("local", "Auto-saved Locally", state.updatedAt);
+    }
+
+    // -------------------------------------------------------------------------
+    // Auth Modal Controls (Sign In, Create Account, Password Reset, Sign Out)
+    // -------------------------------------------------------------------------
+    function showAuthFeedback(message, type = "error") {
+      const box = document.getElementById("authFeedback");
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove("hidden", "bg-rose-500/10", "border-rose-500/30", "text-rose-600", "dark:text-rose-300", "bg-emerald-500/10", "border-emerald-500/30", "text-emerald-700", "dark:text-emerald-300", "bg-sky-500/10", "border-sky-500/30", "text-sky-700", "dark:text-sky-300");
+      if (type === "success") {
+        box.classList.add("bg-emerald-500/10", "border-emerald-500/30", "text-emerald-700", "dark:text-emerald-300");
+      } else if (type === "info") {
+        box.classList.add("bg-sky-500/10", "border-sky-500/30", "text-sky-700", "dark:text-sky-300");
+      } else {
+        box.classList.add("bg-rose-500/10", "border-rose-500/30", "text-rose-600", "dark:text-rose-300");
+      }
+    }
+
+    function clearAuthFeedback() {
+      const box = document.getElementById("authFeedback");
+      if (box) box.classList.add("hidden");
+    }
+
+    function setAuthModalMode(mode) {
+      activeAuthModalMode = mode;
+      pendingLocalReset = null;
+      clearAuthFeedback();
+
+      const title = document.getElementById("authModalTitle");
+      const subtitle = document.getElementById("authModalSubtitle");
+      const nameField = document.getElementById("authNameField");
+      const passField = document.getElementById("authPasswordField");
+      const passInput = document.getElementById("authPassword");
+      const confirmField = document.getElementById("authConfirmField");
+      const forgotLink = document.getElementById("forgotPasswordLink");
+      const localResetFields = document.getElementById("localResetCodeFields");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      document.querySelectorAll(".auth-mode-tab").forEach(btn => {
+        const active = btn.dataset.authMode === mode;
+        btn.className = "auth-mode-tab py-1.5 rounded-lg text-xs font-semibold transition " + (
+          active
+            ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"
+            : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+        );
+      });
+
+      localResetFields.classList.add("hidden");
+
+      if (mode === "login") {
+        title.textContent = "Sign In to Your LMS";
+        subtitle.textContent = "Resume your 24-week roadmap with automatic progress sync";
+        nameField.classList.add("hidden");
+        passField.classList.remove("hidden");
+        passInput.required = true;
+        confirmField.classList.add("hidden");
+        forgotLink.classList.remove("hidden");
+        submitBtn.textContent = "Sign In";
+      } else if (mode === "signup") {
+        title.textContent = "Create Your LMS Account";
+        subtitle.textContent = "Save your Core Concepts mastery across refreshes & devices";
+        nameField.classList.remove("hidden");
+        passField.classList.remove("hidden");
+        passInput.required = true;
+        confirmField.classList.remove("hidden");
+        forgotLink.classList.add("hidden");
+        submitBtn.textContent = "Create Account";
+      } else {
+        title.textContent = "Reset Your Password";
+        subtitle.textContent = firebaseCloudEnabled
+          ? "We will email you a secure password reset link"
+          : "Enter your account email to generate a password reset code";
+        nameField.classList.add("hidden");
+        passField.classList.add("hidden");
+        passInput.required = false;
+        confirmField.classList.add("hidden");
+        forgotLink.classList.add("hidden");
+        submitBtn.textContent = firebaseCloudEnabled ? "Send Reset Email" : "Generate Reset Code";
+      }
+    }
+
+    function openAuthModal(mode = "login") {
+      setAuthModalMode(mode);
+      const modal = document.getElementById("authModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      updateAuthUI();
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function formatFirebaseAuthError(err) {
+      const code = err && err.code ? err.code : "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Invalid email or password. Please check your credentials or use Reset Password.";
+      }
+      if (code === "auth/email-already-in-use") return "An account with this email already exists. Try signing in instead.";
+      if (code === "auth/weak-password") return "Password should be at least 6 characters.";
+      if (code === "auth/invalid-email") return "Please enter a valid email address.";
+      if (code === "auth/too-many-requests") return "Too many attempts. Please wait a minute and try again.";
+      return err && err.message ? err.message : "Authentication failed. Please try again.";
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      clearAuthFeedback();
+
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const password = document.getElementById("authPassword").value;
+      const confirmPassword = document.getElementById("authConfirmPassword").value;
+      const displayName = document.getElementById("authName").value.trim();
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      if (!email) {
+        showAuthFeedback("Please enter your email address.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = "Please wait...";
+
+      try {
+        // Attempt real Firebase Email/Password Auth when configured
+        if (firebaseCloudEnabled && auth && emailAuthProviderAvailable) {
+          try {
+            if (activeAuthModalMode === "signup") {
+              if (password.length < 6) throw new Error("Password must be at least 6 characters.");
+              if (password !== confirmPassword) throw new Error("Passwords do not match.");
+              const cred = await createUserWithEmailAndPassword(auth, email, password);
+              if (displayName) {
+                await updateProfile(cred.user, { displayName });
+              }
+              closeAuthModal();
+              showToast(`Welcome, ${displayName || email}! Cloud autosave enabled.`);
+              return;
+            } else if (activeAuthModalMode === "login") {
+              await signInWithEmailAndPassword(auth, email, password);
+              closeAuthModal();
+              showToast("Signed in! Your progress is synced.");
+              return;
+            } else if (activeAuthModalMode === "reset") {
+              await sendPasswordResetEmail(auth, email);
+              showAuthFeedback(`Password reset email sent to ${email}. Check your inbox and spam folder.`, "success");
+              return;
+            }
+          } catch (fbErr) {
+            if (fbErr.code === "auth/operation-not-allowed" || fbErr.code === "auth/configuration-not-found") {
+              // Email/Password provider isn't enabled in this sandbox — switch cleanly to Local Accounts
+              emailAuthProviderAvailable = false;
+              firebaseCloudEnabled = false;
+            } else {
+              showAuthFeedback(formatFirebaseAuthError(fbErr), "error");
+              return;
+            }
+          }
+        }
+
+        // Local Browser Accounts fallback (works offline or before Firebase Email/Password is enabled)
+        const users = getLocalUsers();
+
+        if (activeAuthModalMode === "signup") {
+          if (password.length < 6) {
+            showAuthFeedback("Password must be at least 6 characters.");
+            return;
+          }
+          if (password !== confirmPassword) {
+            showAuthFeedback("Passwords do not match.");
+            return;
+          }
+          if (users[email]) {
+            showAuthFeedback("An account with this email already exists. Please sign in.");
+            return;
+          }
+          const uid = "local_" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
+          const passwordHash = await hashPassword(password, uid);
+          users[email] = { uid, email, displayName: displayName || email.split("@")[0], passwordHash, createdAt: Date.now() };
+          saveLocalUsers(users);
+          setLocalSession({ uid, email, displayName: users[email].displayName, isLocal: true, isAnonymous: false });
+          closeAuthModal();
+          showToast(`Account created for ${users[email].displayName}!`);
+        } else if (activeAuthModalMode === "login") {
+          const record = users[email];
+          if (!record) {
+            showAuthFeedback("No account found for this email. Click 'Create Account' first.");
+            return;
+          }
+          const candidateHash = await hashPassword(password, record.uid);
+          if (candidateHash !== record.passwordHash) {
+            showAuthFeedback("Incorrect password. Use 'Reset Password' if you forgot it.");
+            return;
+          }
+          setLocalSession({ uid: record.uid, email: record.email, displayName: record.displayName, isLocal: true, isAnonymous: false });
+          closeAuthModal();
+          showToast(`Welcome back, ${record.displayName}!`);
+        } else if (activeAuthModalMode === "reset") {
+          const record = users[email];
+          if (!record) {
+            showAuthFeedback("No local account found with that email address.");
+            return;
+          }
+          const resetFields = document.getElementById("localResetCodeFields");
+          if (!pendingLocalReset || pendingLocalReset.email !== email) {
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            pendingLocalReset = { email, code, expiresAt: Date.now() + 10 * 60 * 1000 };
+            resetFields.classList.remove("hidden");
+            submitBtn.textContent = "Update Password";
+            showAuthFeedback(`Local mode recovery code: ${code} (When published with Firebase Auth, a real reset email is sent instead.)`, "info");
+            return;
+          } else {
+            const enteredCode = document.getElementById("localResetCode").value.trim();
+            const newPass = document.getElementById("localNewPassword").value;
+            if (Date.now() > pendingLocalReset.expiresAt) {
+              pendingLocalReset = null;
+              showAuthFeedback("Recovery code expired. Please request a new code.");
+              return;
+            }
+            if (enteredCode !== pendingLocalReset.code) {
+              showAuthFeedback("Invalid 6-digit recovery code.");
+              return;
+            }
+            if (newPass.length < 6) {
+              showAuthFeedback("New password must be at least 6 characters.");
+              return;
+            }
+            record.passwordHash = await hashPassword(newPass, record.uid);
+            saveLocalUsers(users);
+            pendingLocalReset = null;
+            document.getElementById("localResetCode").value = "";
+            document.getElementById("localNewPassword").value = "";
+            setAuthModalMode("login");
+            showAuthFeedback("Password updated successfully! You can now sign in.", "success");
+          }
+        }
+      } finally {
+        submitBtn.disabled = false;
+        if (submitBtn.textContent === "Please wait...") {
+          submitBtn.textContent = originalBtnText;
+        }
+      }
+    }
+
+    async function handleSignOut() {
+      saveToLocal();
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      if (firebaseCloudEnabled && auth && auth.currentUser) {
+        try {
+          await signOut(auth);
+        } catch (e) {
+          console.warn("Firebase signOut error:", e);
+        }
+      }
+      currentUser = null;
+      try {
+        localStorage.removeItem(LOCAL_SESSION_KEY);
+        localStorage.setItem(LAST_ACCOUNT_KEY, "guest");
+      } catch {}
+      state = createDefaultState();
+      loadFromLocal("guest");
+      updateAuthUI();
+      applyTheme();
+      render();
+      showToast("Signed out safely.");
+    }
+
+    async function initPersistence() {
+      // Step 1: Restore local session/cache immediately so refresh never loses progress
+      try {
+        const savedLocalSession = localStorage.getItem(LOCAL_SESSION_KEY);
+        if (savedLocalSession) {
+          currentUser = JSON.parse(savedLocalSession);
+        }
+      } catch {}
+
+      const hadLocal = loadFromLocal(getCurrentAccountKey());
+      applyTheme();
+      updateAuthUI();
+      render();
+      updateSyncBadge("local", hadLocal ? "Auto-saved Locally" : "Ready (Auto-save On)", state.updatedAt);
+
+      // Step 2: Initialize Firebase Auth & Firestore if config is provided
+      const firebaseConfig = resolveFirebaseConfig();
+      if (!firebaseConfig) return;
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        firebaseCloudEnabled = true;
+        emailAuthProviderAvailable = true;
+        updateAuthUI();
+
+        let anonAttempted = false;
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            currentUser = user;
+            updateAuthUI();
+            await hydrateFromFirestore(user);
+          } else if (!anonAttempted && typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            anonAttempted = true;
+            try {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } catch (authErr) {
+              console.warn("Custom token auth failed:", authErr);
+            }
+          } else if (!anonAttempted && (!USER_FIREBASE_CONFIG.apiKey)) {
+            // In preview sandbox without self-hosted config, fall back to anonymous cloud session
+            anonAttempted = true;
+            try {
+              await signInAnonymously(auth);
+            } catch (authErr) {
+              console.warn("Anonymous auth skipped:", authErr);
+            }
+          } else {
+            updateAuthUI();
+          }
+        });
+      } catch (err) {
+        console.warn("Firebase init skipped, using Local autosave:", err);
+        firebaseCloudEnabled = false;
+        updateAuthUI();
+      }
+    }
+
+    // =========================================================================
+    // 3. METRICS & CALCULATIONS (BASED ON CORE CONCEPTS MASTERY)
+    // =========================================================================
+    function getWeekConceptStats(weekNum) {
+      const meta = CURRICULUM.find(w => w.week === weekNum);
+      const ws = state.weeks[weekNum] || createDefaultWeekState();
+      if (!meta || !meta.concepts || meta.concepts.length === 0) {
+        return { done: 0, total: 0, pct: 0 };
+      }
+      const total = meta.concepts.length;
+      const done = meta.concepts.filter((_, idx) => Boolean(ws.concepts[idx])).length;
+      return {
+        done,
+        total,
+        pct: Math.round((done / total) * 100)
+      };
+    }
+
+    function getWeekCompletion(weekNum) {
+      return getWeekConceptStats(weekNum).pct;
+    }
+
+    function autoUpdateWeekStatus(weekNum) {
+      const pct = getWeekCompletion(weekNum);
+      const ws = state.weeks[weekNum];
+      if (!ws) return;
+      if (pct === 100) {
+        ws.status = "completed";
+      } else if (pct > 0) {
+        ws.status = "in_progress";
+      } else {
+        ws.status = "not_started";
+      }
+    }
+
+    function getGlobalMetrics() {
+      let masteredConcepts = 0;
+      let totalConcepts = 0;
+      let completedWeeks = 0;
+      let inProgressWeeks = 0;
+      let totalHours = 0;
+      let projectsDone = 0;
+
+      CURRICULUM.forEach(w => {
+        const stats = getWeekConceptStats(w.week);
+        const ws = state.weeks[w.week];
+        masteredConcepts += stats.done;
+        totalConcepts += stats.total;
+        if (ws.status === "completed") completedWeeks++;
+        else if (ws.status === "in_progress") inProgressWeeks++;
+        totalHours += Number(ws.hours) || 0;
+        if (ws.projectDone) projectsDone++;
+      });
+
+      const completedResources = MASTER_RESOURCES.filter(r => state.resources[r.id]).length;
+
+      return {
+        overallPct: totalConcepts === 0 ? 0 : Math.round((masteredConcepts / totalConcepts) * 100),
+        masteredConcepts,
+        totalConcepts,
+        completedWeeks,
+        inProgressWeeks,
+        totalHours: Math.round(totalHours * 10) / 10,
+        projectsDone,
+        completedResources,
+        totalResources: MASTER_RESOURCES.length
+      };
+    }
+
+    function getPhaseMetrics(phaseId) {
+      const phaseWeeks = CURRICULUM.filter(w => w.phase === phaseId);
+      let phaseDone = 0;
+      let phaseTotal = 0;
+      let completed = 0;
+      phaseWeeks.forEach(w => {
+        const stats = getWeekConceptStats(w.week);
+        phaseDone += stats.done;
+        phaseTotal += stats.total;
+        if (state.weeks[w.week].status === "completed") completed++;
+      });
+      return {
+        pct: phaseTotal === 0 ? 0 : Math.round((phaseDone / phaseTotal) * 100),
+        masteredConcepts: phaseDone,
+        totalConcepts: phaseTotal,
+        completed,
+        total: phaseWeeks.length
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getAccessBadgeClass(access) {
+      const a = access.toLowerCase();
+      if (a.includes("oss")) return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
+      if (a.includes("book")) return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
+      return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30";
+    }
+
+    function getStatusBadge(status) {
+      if (status === "completed") return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Completed</span>`;
+      if (status === "in_progress") return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>In Progress</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Not Started</span>`;
+    }
+
+    // =========================================================================
+    // 4. VIEW RENDERERS
+    // =========================================================================
+    function renderDashboard() {
+      const m = getGlobalMetrics();
+      const activeMeta = CURRICULUM.find(w => w.week === state.activeWeek) || CURRICULUM[0];
+      const activeStats = getWeekConceptStats(activeMeta.week);
+      const activePct = activeStats.pct;
+      const activePhase = PHASES.find(p => p.id === activeMeta.phase);
+      const milestones = CURRICULUM.filter(w => w.milestone);
+      const maxHours = Math.max(12, ...CURRICULUM.map(w => Number(state.weeks[w.week].hours) || 0));
+
+      return `
+        <div class="p-4 sm:p-6 lg:p-8 space-y-6">
+          <!-- Top KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Mastery</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${m.masteredConcepts}/${m.totalConcepts}</span>
+              </div>
+              <div class="mt-3 text-3xl font-extrabold tracking-tight">${m.overallPct}%</div>
+              <div class="mt-3 h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-500" style="width:${m.overallPct}%"></div>
+              </div>
+              <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Based on Core Concepts Mastery</p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Weeks Completed</span>
+                <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400">${m.inProgressWeeks} active</span>
+              </div>
+              <div class="mt-3 text-3xl font-extrabold tracking-tight">${m.completedWeeks} <span class="text-base font-medium text-slate-400">/ 24</span></div>
+              <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">${m.projectsDone} of 24 build projects shipped</p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hours Logged</span>
+                <span class="text-xs font-mono text-amber-600 dark:text-amber-400">Target: 240–288h</span>
+              </div>
+              <div class="mt-3 text-3xl font-extrabold tracking-tight">${m.totalHours}<span class="text-base font-medium text-slate-400"> hrs</span></div>
+              <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Pace: 10–12 hrs/week (70/20/10 split)</p>
+            </div>
+
+            <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Resources Mastered</span>
+                <span class="text-xs font-mono text-sky-600 dark:text-sky-400">${Math.round((m.completedResources / m.totalResources) * 100)}%</span>
+              </div>
+              <div class="mt-3 text-3xl font-extrabold tracking-tight">${m.completedResources} <span class="text-base font-medium text-slate-400">/ ${m.totalResources}</span></div>
+              <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Verified docs, papers &amp; books</p>
+            </div>
+          </div>
+
+          <!-- Active Week Resume Card + 70/20/10 Cadence -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 rounded-2xl p-6 bg-gradient-to-br from-indigo-600/10 via-white to-violet-600/10 dark:from-indigo-500/15 dark:via-slate-900 dark:to-violet-500/10 border border-indigo-500/30 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-indigo-600 text-white">ACTIVE WEEK ${activeMeta.week}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${activePhase.badgeClass}">${activePhase.shortTitle}</span>
+                  ${activeMeta.milestone ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">${activeMeta.milestone}</span>` : ""}
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight">${escapeHtml(activeMeta.title)}</h2>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300"><strong class="text-slate-900 dark:text-white">Build Project:</strong> ${escapeHtml(activeMeta.projectTitle)}</p>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                <div class="flex-1 max-w-md">
+                  <div class="flex justify-between text-xs font-mono mb-1.5">
+                    <span class="text-slate-600 dark:text-slate-400">Week ${activeMeta.week} Core Concepts (${activeStats.done}/${activeStats.total})</span>
+                    <span class="font-bold text-indigo-600 dark:text-indigo-400">${activePct}%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width:${activePct}%"></div>
+                  </div>
+                </div>
+                <button data-jump-week="${activeMeta.week}" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2 shrink-0">
+                  <span>Continue Week ${activeMeta.week}</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 70/20/10 Cadence Summary -->
+            <div class="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">70 / 20 / 10 Weekly Cadence</h3>
+              <div class="space-y-3">
+                ${CADENCE_STEPS.map(c => `
+                  <div class="flex items-start gap-3 text-xs">
+                    <span class="font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">${c.day}</span>
+                    <div>
+                      <div class="font-semibold text-slate-800 dark:text-slate-200">${c.tag} <span class="font-mono text-slate-400">(${c.hours})</span></div>
+                      <p class="text-slate-500 dark:text-slate-400 mt-0.5">${c.desc}</p>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Phase Progress Cards -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Roadmap Phases (Click to Explore)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              ${PHASES.map(p => {
+                const pm = getPhaseMetrics(p.id);
+                const firstWeek = CURRICULUM.find(w => w.phase === p.id).week;
+                return `
+                  <button data-jump-week="${firstWeek}" class="text-left rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-500/50 transition shadow-sm flex flex-col justify-between gap-4 group">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border ${p.badgeClass}">${p.weeks}</span>
+                        <span class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">${pm.pct}%</span>
+                      </div>
+                      <h4 class="font-bold text-sm group-hover:text-indigo-500 transition">${p.shortTitle}</h4>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${p.goal}</p>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
+                        <span>${pm.completed} / ${pm.total} weeks done</span>
+                      </div>
+                      <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full ${p.barClass} rounded-full transition-all" style="width:${pm.pct}%"></div>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Capstone Milestone Tracker + Weekly Hours Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Capstone Milestones -->
+            <div class="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Capstone Milestones</h3>
+              <div class="space-y-3">
+                ${milestones.map(w => {
+                  const pct = getWeekCompletion(w.week);
+                  const ws = state.weeks[w.week];
+                  return `
+                    <div data-jump-week="${w.week}" class="cursor-pointer p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 hover:border-indigo-500/40 bg-slate-50/60 dark:bg-slate-850/60 flex items-center justify-between gap-3 transition">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">W${w.week}</span>
+                          <span class="text-xs font-bold truncate">${escapeHtml(w.milestone)}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(w.projectTitle)}</p>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-mono font-semibold">${pct}%</span>
+                        ${getStatusBadge(ws.status)}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Weekly Hours Chart -->
+            <div class="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Weekly Hours Logged (W1–W24)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Target: 10–12 hrs/week</p>
+                </div>
+                <span class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">Total: ${m.totalHours}h</span>
+              </div>
+              <div class="relative h-52 flex items-end gap-1 sm:gap-1.5 pt-6 pb-2 border-b border-slate-200 dark:border-slate-800">
+                <!-- 10h reference line -->
+                <div class="absolute left-0 right-0 border-t border-dashed border-emerald-500/50 pointer-events-none flex justify-end" style="bottom: ${Math.min(95, (10 / maxHours) * 100)}%">
+                  <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 -mt-4 bg-white dark:bg-slate-900 px-1">10h target</span>
+                </div>
+                ${CURRICULUM.map(w => {
+                  const hrs = Number(state.weeks[w.week].hours) || 0;
+                  const hPct = Math.max(3, Math.round((hrs / maxHours) * 100));
+                  const barColor = hrs >= 10 ? "bg-emerald-500" : hrs > 0 ? "bg-indigo-500" : "bg-slate-200 dark:bg-slate-800";
+                  return `
+                    <button data-jump-week="${w.week}" class="flex-1 h-full flex flex-col justify-end items-center group" title="Week ${w.week}: ${hrs} hrs">
+                      <div class="w-full rounded-t-md ${barColor} group-hover:opacity-80 transition-all" style="height:${hPct}%"></div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-2">
+                <span>W1</span><span>W6</span><span>W12</span><span>W18</span><span>W24</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeeklyTracker() {
+      const wMeta = CURRICULUM.find(w => w.week === state.activeWeek) || CURRICULUM[0];
+      const ws = state.weeks[wMeta.week] || createDefaultWeekState();
+      const phase = PHASES.find(p => p.id === wMeta.phase);
+      const conceptStats = getWeekConceptStats(wMeta.week);
+      const pct = conceptStats.pct;
+      const hoursPct = Math.min(100, Math.round(((Number(ws.hours) || 0) / 12) * 100));
+      const adrWordCount = (ws.adrNotes || "").trim() ? (ws.adrNotes || "").trim().split(/\s+/).length : 0;
+
+      // Filter sidebar weeks
+      const q = uiFilters.sidebarSearch.trim().toLowerCase();
+      const filteredWeeks = CURRICULUM.filter(w => {
+        if (uiFilters.sidebarPhase !== "all" && String(w.phase) !== uiFilters.sidebarPhase) return false;
+        if (uiFilters.sidebarStatus !== "all" && state.weeks[w.week].status !== uiFilters.sidebarStatus) return false;
+        if (q && !(
+          w.title.toLowerCase().includes(q) ||
+          w.projectTitle.toLowerCase().includes(q) ||
+          `week ${w.week}`.includes(q) ||
+          w.concepts.some(c => c.title.toLowerCase().includes(q))
+        )) return false;
+        return true;
+      });
+
+      const sidebarContent = `
+        <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5 bg-white dark:bg-slate-900 sticky top-0 z-10">
+          <div class="relative">
+            <input id="sidebarSearch" type="text" value="${escapeHtml(uiFilters.sidebarSearch)}" placeholder="Search 24 weeks, topics..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="sidebarPhase" class="text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none">
+              <option value="all" ${uiFilters.sidebarPhase === "all" ? "selected" : ""}>All Phases</option>
+              ${PHASES.map(p => `<option value="${p.id}" ${uiFilters.sidebarPhase === String(p.id) ? "selected" : ""}>Phase ${p.id}</option>`).join("")}
+            </select>
+            <select id="sidebarStatus" class="text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none">
+              <option value="all" ${uiFilters.sidebarStatus === "all" ? "selected" : ""}>All Status</option>
+              <option value="not_started" ${uiFilters.sidebarStatus === "not_started" ? "selected" : ""}>Not Started</option>
+              <option value="in_progress" ${uiFilters.sidebarStatus === "in_progress" ? "selected" : ""}>In Progress</option>
+              <option value="completed" ${uiFilters.sidebarStatus === "completed" ? "selected" : ""}>Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-2.5 space-y-4 overflow-y-auto flex-1">
+          ${PHASES.map(p => {
+            const pWeeks = filteredWeeks.filter(w => w.phase === p.id);
+            if (!pWeeks.length) return "";
+            return `
+              <div>
+                <div class="px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                  <span>Phase ${p.id} · ${p.shortTitle}</span>
+                  <span>${p.weeks}</span>
+                </div>
+                <div class="mt-1 space-y-1">
+                  ${pWeeks.map(w => {
+                    const isActive = w.week === wMeta.week;
+                    const wpct = getWeekCompletion(w.week);
+                    const wst = state.weeks[w.week].status;
+                    const dotColor = wst === "completed" ? "bg-emerald-500" : wst === "in_progress" ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-700";
+                    return `
+                      <button data-select-week="${w.week}" class="w-full text-left px-3 py-2.5 rounded-xl border transition-all ${isActive
+                        ? "bg-indigo-600/10 dark:bg-indigo-500/20 border-indigo-500/50 text-indigo-900 dark:text-white shadow-sm"
+                        : "bg-transparent border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300"}">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                            <span class="text-[11px] font-mono font-bold shrink-0">W${w.week}</span>
+                            <span class="text-xs font-semibold truncate">${escapeHtml(w.title)}</span>
+                          </div>
+                          <span class="text-[10px] font-mono text-slate-400 shrink-0">${wpct}%</span>
+                        </div>
+                        ${w.milestone ? `<div class="mt-1 ml-4 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300">${w.milestone}</div>` : ""}
+                        <div class="mt-2 ml-4 h-1 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                          <div class="h-full ${p.barClass} rounded-full" style="width:${wpct}%"></div>
+                        </div>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+          ${filteredWeeks.length === 0 ? `<div class="p-6 text-center text-xs text-slate-400">No weeks match your filters.</div>` : ""}
+        </div>
+      `;
+
+      return `
+        <div class="flex min-h-[calc(100vh-4rem)] relative">
+          <!-- Left Sidebar (Desktop fixed, Mobile drawer) -->
+          <aside class="${uiFilters.sidebarOpenMobile ? "fixed inset-y-16 left-0 z-30 flex" : "hidden lg:flex"} w-80 xl:w-96 shrink-0 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 h-[calc(100vh-4rem)] lg:sticky lg:top-16">
+            ${sidebarContent}
+          </aside>
+
+          <!-- Main Week Workspace -->
+          <section class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+            <!-- 1. Week Header -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white">WEEK ${wMeta.week} OF 24</span>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${phase.badgeClass}">Phase ${phase.id}: ${phase.shortTitle}</span>
+                  ${wMeta.milestone ? `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">${wMeta.milestone}</span>` : ""}
+                </div>
+                <div class="flex items-center gap-2">
+                  <button data-select-week="${Math.max(1, wMeta.week - 1)}" ${wMeta.week === 1 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition">← Prev</button>
+                  <button data-select-week="${Math.min(24, wMeta.week + 1)}" ${wMeta.week === 24 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition">Next →</button>
+                </div>
+              </div>
+
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${escapeHtml(wMeta.title)}</h2>
+                <p class="mt-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">Source Curriculum: ${escapeHtml(wMeta.curriculum)}</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                <div class="flex-1 max-w-lg">
+                  <div class="flex justify-between text-xs font-mono mb-1.5">
+                    <span class="text-slate-500 dark:text-slate-400">Week Progress (Core Concepts Mastery · ${conceptStats.done}/${conceptStats.total})</span>
+                    <span class="font-bold text-indigo-600 dark:text-indigo-400">${pct}%</span>
+                  </div>
+                  <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full ${phase.barClass} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label for="weekStatusSelect" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Status:</label>
+                  <select id="weekStatusSelect" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="not_started" ${ws.status === "not_started" ? "selected" : ""}>Not Started</option>
+                    <option value="in_progress" ${ws.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                    <option value="completed" ${ws.status === "completed" ? "selected" : ""}>Completed</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Cadence Checklist + 3. Hours Logged Widget -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+              <div class="xl:col-span-2 rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">70/20/10 Weekly Build Cadence</h3>
+                  <span class="text-xs font-mono text-slate-400">${CADENCE_STEPS.filter(c => ws.cadence[c.key]).length} / 4 steps</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${CADENCE_STEPS.map(c => `
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-850/60 cursor-pointer transition">
+                      <input type="checkbox" data-cadence="${c.key}" ${ws.cadence[c.key] ? "checked" : ""} class="mt-0.5 w-4 h-4 rounded cursor-pointer" />
+                      <div class="text-xs leading-relaxed ${ws.cadence[c.key] ? "line-through text-slate-400" : ""}">
+                        <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${c.day} (${c.hours})</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200"> — ${c.tag}:</span>
+                        <span class="text-slate-600 dark:text-slate-300"> ${c.desc}</span>
+                      </div>
+                    </label>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- Hours Logged Widget -->
+              <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+                <div>
+                  <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hours Logged</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Weekly target: 10–12 hours</p>
+                  <div class="mt-4 flex items-baseline gap-2">
+                    <span class="text-4xl font-extrabold font-mono tracking-tight">${ws.hours}</span>
+                    <span class="text-sm font-mono text-slate-400">/ 12 hrs</span>
+                  </div>
+                  <div class="mt-3 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full ${ws.hours >= 10 ? "bg-emerald-500" : "bg-indigo-500"} rounded-full transition-all" style="width:${hoursPct}%"></div>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="grid grid-cols-3 gap-2">
+                    <button data-hours-delta="-0.5" class="py-2 rounded-lg text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">-0.5h</button>
+                    <button data-hours-delta="0.5" class="py-2 rounded-lg text-xs font-mono font-semibold bg-indigo-600/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600/20 transition">+0.5h</button>
+                    <button data-hours-delta="1" class="py-2 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition">+1h</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <label class="text-xs text-slate-500 dark:text-slate-400 shrink-0">Direct:</label>
+                    <input id="hoursDirectInput" type="number" step="0.5" min="0" max="100" value="${ws.hours}" class="w-full px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Core Concepts + 5. Build Project & Deliverables -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <!-- Core Concepts -->
+              <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Core Concepts Mastery</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Drives your week progress % · Click any pill to open the study material</p>
+                  </div>
+                  <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">${conceptStats.done} / ${conceptStats.total} (${pct}%)</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${wMeta.concepts.map((concept, idx) => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-850/60 transition">
+                      <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" data-concept="${idx}" ${ws.concepts[idx] ? "checked" : ""} class="mt-0.5 w-4 h-4 rounded cursor-pointer shrink-0" />
+                        <span class="text-sm leading-snug ${ws.concepts[idx] ? "line-through text-slate-400" : "text-slate-700 dark:text-slate-200 font-medium"}">${escapeHtml(concept.title)}</span>
+                      </label>
+                      <div class="flex flex-wrap items-center gap-1.5 pl-7 sm:pl-0 shrink-0">
+                        ${(concept.links || []).map(link => `
+                          <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(link.name)} (${escapeHtml(link.access)})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 hover:border-indigo-500/50 transition whitespace-nowrap">
+                            <span>${escapeHtml(link.name)}</span>
+                            <span class="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300">${escapeHtml(link.access)}</span>
+                            <svg class="w-3 h-3 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                          </a>
+                        `).join("")}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- Build Project & Deliverables -->
+              <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-indigo-500/30 shadow-sm flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                      <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Weekly Build Project</span>
+                      <h3 class="text-base font-bold mt-0.5">${escapeHtml(wMeta.projectTitle)}</h3>
+                    </div>
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${ws.projectDone ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300" : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700"} text-xs font-semibold cursor-pointer shrink-0">
+                      <input type="checkbox" id="projectDoneToggle" ${ws.projectDone ? "checked" : ""} class="w-4 h-4 rounded cursor-pointer" />
+                      <span>Shipped</span>
+                    </label>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(wMeta.projectDescription)}</p>
+
+                  <!-- Deliverable sub-checklist -->
+                  <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                    <div class="text-[11px] font-mono font-semibold uppercase text-slate-400 mb-2">Deliverables Checklist</div>
+                    <div class="space-y-1.5">
+                      ${wMeta.deliverables.map((del, idx) => `
+                        <label class="flex items-start gap-2.5 text-xs cursor-pointer py-1">
+                          <input type="checkbox" data-deliverable="${idx}" ${ws.deliverables[idx] ? "checked" : ""} class="mt-0.5 w-3.5 h-3.5 rounded cursor-pointer" />
+                          <span class="${ws.deliverables[idx] ? "line-through text-slate-400" : "text-slate-700 dark:text-slate-300"}">${escapeHtml(del)}</span>
+                        </label>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- GitHub Repo / PR Link -->
+                <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                  <label class="block text-[11px] font-mono font-semibold uppercase text-slate-400 mb-1.5">GitHub Repo / PR Link</label>
+                  <div class="flex gap-2">
+                    <input id="prUrlInput" type="url" value="${escapeHtml(ws.prUrl)}" placeholder="https://github.com/username/fde-monorepo/pull/1" class="flex-1 px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    ${ws.prUrl && ws.prUrl.startsWith("http") ? `
+                      <a href="${escapeHtml(ws.prUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition shrink-0 flex items-center gap-1">
+                        Open ↗
+                      </a>
+                    ` : ""}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Curated Learning Materials -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Curated Learning Materials</h3>
+                <span class="text-xs font-mono text-slate-400">${wMeta.resources.filter(r => state.resources[r.id]).length} / ${wMeta.resources.length} completed</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${wMeta.resources.map(r => `
+                  <div class="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50 flex items-start gap-3">
+                    <input type="checkbox" data-resource="${r.id}" ${state.resources[r.id] ? "checked" : ""} class="mt-1 w-4 h-4 rounded cursor-pointer shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline ${state.resources[r.id] ? "line-through opacity-70" : ""}">
+                          ${escapeHtml(r.title)} ↗
+                        </a>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${getAccessBadgeClass(r.access)}">${escapeHtml(r.access)}</span>
+                      </div>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Focus: ${escapeHtml(r.focus)}</p>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- 7. Workplace & Job Impact Box -->
+            <div class="rounded-2xl p-5 bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Workplace &amp; Current-Job Impact</h4>
+                <p class="text-sm text-slate-700 dark:text-slate-200 mt-1 leading-relaxed">${escapeHtml(wMeta.jobImpact)}</p>
+              </div>
+            </div>
+
+            <!-- 8. Weekly ADR & Job Application Journal -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="adrNotesInput" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">300-Word ADR / Architecture Notes</label>
+                  <span id="adrWordCount" class="text-[11px] font-mono text-slate-400">${adrWordCount} words</span>
+                </div>
+                <textarea id="adrNotesInput" rows="6" placeholder="Document key architectural trade-offs, latency/cost benchmarks, and design decisions from this week's build..." class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(ws.adrNotes)}</textarea>
+              </div>
+
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="jobNotesInput" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Applied at Current Job (Live Ticket / Impact)</label>
+                  <span class="text-[11px] font-mono text-emerald-500">Auto-saves</span>
+                </div>
+                <textarea id="jobNotesInput" rows="6" placeholder="Note how you applied this week's concept to a live PR, ticket, incident, or architecture review at work..." class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(ws.jobNotes)}</textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderResourceLibrary() {
+      const q = uiFilters.resSearch.trim().toLowerCase();
+      const filtered = MASTER_RESOURCES.filter(r => {
+        if (uiFilters.resPhase !== "all" && !r.phases.includes(Number(uiFilters.resPhase))) return false;
+        if (uiFilters.resAccess !== "all") {
+          const a = r.access.toLowerCase();
+          if (uiFilters.resAccess === "free" && a.includes("book")) return false;
+          if (uiFilters.resAccess === "oss" && !a.includes("oss") && !a.includes("open weights")) return false;
+          if (uiFilters.resAccess === "book" && !a.includes("book")) return false;
+        }
+        if (uiFilters.resStatus === "completed" && !state.resources[r.id]) return false;
+        if (uiFilters.resStatus === "unread" && state.resources[r.id]) return false;
+        if (q && !(r.title.toLowerCase().includes(q) || r.focus.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const doneCount = MASTER_RESOURCES.filter(r => state.resources[r.id]).length;
+
+      return `
+        <div class="p-4 sm:p-6 lg:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold tracking-tight">Verified Resource Library</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">All ${MASTER_RESOURCES.length} curated docs, papers, courses &amp; books — synced directly with your Weekly Tracker.</p>
+            </div>
+            <div class="text-xs font-mono px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 font-semibold">
+              ${doneCount} / ${MASTER_RESOURCES.length} Completed
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="resSearch" type="text" value="${escapeHtml(uiFilters.resSearch)}" placeholder="Search resources or focus..." class="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="resPhase" class="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+              <option value="all" ${uiFilters.resPhase === "all" ? "selected" : ""}>All Phases</option>
+              ${PHASES.map(p => `<option value="${p.id}" ${uiFilters.resPhase === String(p.id) ? "selected" : ""}>Phase ${p.id}: ${p.shortTitle}</option>`).join("")}
+            </select>
+            <select id="resAccess" class="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+              <option value="all" ${uiFilters.resAccess === "all" ? "selected" : ""}>All Access Types</option>
+              <option value="free" ${uiFilters.resAccess === "free" ? "selected" : ""}>Free Online</option>
+              <option value="oss" ${uiFilters.resAccess === "oss" ? "selected" : ""}>Free (OSS / Open Weights)</option>
+              <option value="book" ${uiFilters.resAccess === "book" ? "selected" : ""}>Book</option>
+            </select>
+            <select id="resStatus" class="px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+              <option value="all" ${uiFilters.resStatus === "all" ? "selected" : ""}>All Status</option>
+              <option value="unread" ${uiFilters.resStatus === "unread" ? "selected" : ""}>Unread</option>
+              <option value="completed" ${uiFilters.resStatus === "completed" ? "selected" : ""}>Completed</option>
+            </select>
+          </div>
+
+          <!-- Table -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                    <th class="p-4 w-12">Done</th>
+                    <th class="p-4">Resource &amp; Link</th>
+                    <th class="p-4">Access</th>
+                    <th class="p-4">Weeks</th>
+                    <th class="p-4">Where to Focus</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-sm">
+                  ${filtered.map(r => `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/40 transition">
+                      <td class="p-4">
+                        <input type="checkbox" data-resource="${r.id}" ${state.resources[r.id] ? "checked" : ""} class="w-4 h-4 rounded cursor-pointer" />
+                      </td>
+                      <td class="p-4">
+                        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline ${state.resources[r.id] ? "line-through opacity-60" : ""}">
+                          ${escapeHtml(r.title)} ↗
+                        </a>
+                      </td>
+                      <td class="p-4 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border ${getAccessBadgeClass(r.access)}">${escapeHtml(r.access)}</span>
+                      </td>
+                      <td class="p-4 whitespace-nowrap">
+                        <div class="flex flex-wrap gap-1">
+                          ${r.weeks.map(wn => `<button data-jump-week="${wn}" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 text-[11px] font-mono font-semibold transition">W${wn}</button>`).join("")}
+                        </div>
+                      </td>
+                      <td class="p-4 text-xs text-slate-600 dark:text-slate-300 max-w-md">${escapeHtml(r.focus)}</td>
+                    </tr>
+                  `).join("")}
+                  ${filtered.length === 0 ? `<tr><td colspan="5" class="p-8 text-center text-sm text-slate-400">No resources match your current filters.</td></tr>` : ""}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScopeAndPruning() {
+      return `
+        <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
+          <div>
+            <h2 class="text-2xl font-extrabold tracking-tight">Curriculum Scope, Industry Pruning &amp; Cadence</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Academic theory with low modern software/AI ROI was intentionally removed or compressed so every study hour directly compounds your Forward Deployed Engineering impact.</p>
+          </div>
+
+          <!-- Removed Completely -->
+          <div class="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-rose-500/30 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300">PRUNED</span>
+              <h3 class="text-base font-bold">Removed Completely (Low Modern Software / AI ROI)</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${PRUNED_TOPICS.map(t => `
+                <span class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 line-through decoration-rose-500/50">${escapeHtml(t)}</span>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Compressed into Just-in-Time Primitives -->
+          <div class="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-amber-500/30 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">COMPRESSED</span>
+              <h3 class="text-base font-bold">Compressed into Just-in-Time Primitives</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${COMPRESSED_TOPICS.map(c => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+                  <h4 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(c.title)}</h4>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${escapeHtml(c.detail)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- 70/20/10 Cadence Guide -->
+          <div class="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-indigo-500/30 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">CADENCE</span>
+                <h3 class="text-base font-bold">Weekly Build Cadence for Working Professionals (10–12 hrs/week)</h3>
+              </div>
+              <span class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">70% Build / 20% Learn / 10% Write</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${CADENCE_STEPS.map(c => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">${c.day} · ${c.hours}</div>
+                    <div class="text-sm font-bold mt-1">${c.tag}</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${c.desc}</p>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MAIN RENDER & EVENT BINDING
+    // =========================================================================
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.theme === "dark") root.classList.add("dark");
+      else root.classList.remove("dark");
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll(".nav-tab, .nav-tab-mobile").forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.classList.add("bg-white", "dark:bg-slate-800", "text-indigo-600", "dark:text-indigo-400", "shadow-sm");
+          btn.classList.remove("text-slate-600", "dark:text-slate-400");
+        } else {
+          btn.classList.remove("bg-white", "dark:bg-slate-800", "text-indigo-600", "dark:text-indigo-400", "shadow-sm");
+          btn.classList.add("text-slate-600", "dark:text-slate-400");
+        }
+      });
+
+      const mobileToggle = document.getElementById("mobileSidebarToggle");
+      if (mobileToggle) {
+        if (state.activeTab === "tracker") mobileToggle.classList.remove("hidden");
+        else mobileToggle.classList.add("hidden");
+      }
+    }
+
+    function render() {
+      updateNavStyles();
+      const root = document.getElementById("appRoot");
+      if (state.activeTab === "dashboard") root.innerHTML = renderDashboard();
+      else if (state.activeTab === "tracker") root.innerHTML = renderWeeklyTracker();
+      else if (state.activeTab === "resources") root.innerHTML = renderResourceLibrary();
+      else if (state.activeTab === "scope") root.innerHTML = renderScopeAndPruning();
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      // Jump to week (from Dashboard, Resource Library, etc.)
+      document.querySelectorAll("[data-jump-week]").forEach(el => {
+        el.addEventListener("click", () => {
+          state.activeWeek = Number(el.dataset.jumpWeek);
+          state.activeTab = "tracker";
+          uiFilters.sidebarOpenMobile = false;
+          saveImmediate();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Select week inside tracker
+      document.querySelectorAll("[data-select-week]").forEach(el => {
+        el.addEventListener("click", () => {
+          state.activeWeek = Number(el.dataset.selectWeek);
+          uiFilters.sidebarOpenMobile = false;
+          saveImmediate();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Sidebar filters
+      const sbSearch = document.getElementById("sidebarSearch");
+      if (sbSearch) {
+        sbSearch.addEventListener("input", e => {
+          uiFilters.sidebarSearch = e.target.value;
+          render();
+          const el = document.getElementById("sidebarSearch");
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+      }
+      const sbPhase = document.getElementById("sidebarPhase");
+      if (sbPhase) sbPhase.addEventListener("change", e => { uiFilters.sidebarPhase = e.target.value; render(); });
+      const sbStatus = document.getElementById("sidebarStatus");
+      if (sbStatus) sbStatus.addEventListener("change", e => { uiFilters.sidebarStatus = e.target.value; render(); });
+
+      // Week status selector
+      const weekStatus = document.getElementById("weekStatusSelect");
+      if (weekStatus) {
+        weekStatus.addEventListener("change", e => {
+          state.weeks[state.activeWeek].status = e.target.value;
+          saveImmediate();
+          render();
+        });
+      }
+
+      // Cadence checkboxes
+      document.querySelectorAll("[data-cadence]").forEach(cb => {
+        cb.addEventListener("change", e => {
+          state.weeks[state.activeWeek].cadence[cb.dataset.cadence] = e.target.checked;
+          saveImmediate();
+          render();
+        });
+      });
+
+      // Hours buttons & input
+      document.querySelectorAll("[data-hours-delta]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const delta = Number(btn.dataset.hoursDelta);
+          const cur = Number(state.weeks[state.activeWeek].hours) || 0;
+          state.weeks[state.activeWeek].hours = Math.max(0, Math.round((cur + delta) * 10) / 10);
+          saveImmediate();
+          render();
+        });
+      });
+
+      const hoursInput = document.getElementById("hoursDirectInput");
+      if (hoursInput) {
+        hoursInput.addEventListener("change", e => {
+          const val = Math.max(0, Number(e.target.value) || 0);
+          state.weeks[state.activeWeek].hours = Math.round(val * 10) / 10;
+          saveImmediate();
+          render();
+        });
+      }
+
+      // Core Concepts Mastery checkboxes (drives weekly/phase/overall progress %)
+      document.querySelectorAll("[data-concept]").forEach(cb => {
+        cb.addEventListener("change", e => {
+          state.weeks[state.activeWeek].concepts[cb.dataset.concept] = e.target.checked;
+          autoUpdateWeekStatus(state.activeWeek);
+          saveImmediate();
+          render();
+        });
+      });
+
+      // Project done toggle
+      const projToggle = document.getElementById("projectDoneToggle");
+      if (projToggle) {
+        projToggle.addEventListener("change", e => {
+          state.weeks[state.activeWeek].projectDone = e.target.checked;
+          saveImmediate();
+          render();
+        });
+      }
+
+      // Deliverables checkboxes
+      document.querySelectorAll("[data-deliverable]").forEach(cb => {
+        cb.addEventListener("change", e => {
+          state.weeks[state.activeWeek].deliverables[cb.dataset.deliverable] = e.target.checked;
+          saveImmediate();
+          render();
+        });
+      });
+
+      // PR URL input (autosaves immediately to localStorage + debounced Cloud + flush on blur)
+      const prInput = document.getElementById("prUrlInput");
+      if (prInput) {
+        prInput.addEventListener("input", e => {
+          state.weeks[state.activeWeek].prUrl = e.target.value.trim();
+          saveDebounced();
+        });
+        prInput.addEventListener("blur", e => {
+          state.weeks[state.activeWeek].prUrl = e.target.value.trim();
+          saveImmediate();
+          render();
+        });
+      }
+
+      // Resource checkboxes (synced globally)
+      document.querySelectorAll("[data-resource]").forEach(cb => {
+        cb.addEventListener("change", e => {
+          state.resources[cb.dataset.resource] = e.target.checked;
+          saveImmediate();
+          render();
+        });
+      });
+
+      // ADR & Job notes (autosaves immediately locally + 350ms Cloud debounce + flush on blur)
+      const adrInput = document.getElementById("adrNotesInput");
+      if (adrInput) {
+        adrInput.addEventListener("input", e => {
+          state.weeks[state.activeWeek].adrNotes = e.target.value;
+          const wc = document.getElementById("adrWordCount");
+          if (wc) {
+            const count = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+            wc.textContent = `${count} words`;
+          }
+          saveDebounced();
+        });
+        adrInput.addEventListener("blur", () => {
+          if (hasPendingCloudWrite) writeToFirestoreNow();
+        });
+      }
+
+      const jobInput = document.getElementById("jobNotesInput");
+      if (jobInput) {
+        jobInput.addEventListener("input", e => {
+          state.weeks[state.activeWeek].jobNotes = e.target.value;
+          saveDebounced();
+        });
+        jobInput.addEventListener("blur", () => {
+          if (hasPendingCloudWrite) writeToFirestoreNow();
+        });
+      }
+
+      // Resource Library filters
+      const rSearch = document.getElementById("resSearch");
+      if (rSearch) {
+        rSearch.addEventListener("input", e => {
+          uiFilters.resSearch = e.target.value;
+          render();
+          const el = document.getElementById("resSearch");
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+      }
+      const rPhase = document.getElementById("resPhase");
+      if (rPhase) rPhase.addEventListener("change", e => { uiFilters.resPhase = e.target.value; render(); });
+      const rAccess = document.getElementById("resAccess");
+      if (rAccess) rAccess.addEventListener("change", e => { uiFilters.resAccess = e.target.value; render(); });
+      const rStatus = document.getElementById("resStatus");
+      if (rStatus) rStatus.addEventListener("change", e => { uiFilters.resStatus = e.target.value; render(); });
+    }
+
+    // Global Header Controls
+    document.querySelectorAll(".nav-tab, .nav-tab-mobile").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        uiFilters.sidebarOpenMobile = false;
+        saveImmediate();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("mobileSidebarToggle").addEventListener("click", () => {
+      uiFilters.sidebarOpenMobile = !uiFilters.sidebarOpenMobile;
+      render();
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveImmediate();
+    });
+
+    // Manual Save Now button & Sync Badge Retry
+    document.getElementById("saveNowBtn").addEventListener("click", () => {
+      saveImmediate();
+      showToast(firebaseCloudEnabled && currentUser && !currentUser.isLocal ? "Saved to Cloud & Local!" : "Saved locally!");
+    });
+
+    document.getElementById("syncBadge").addEventListener("click", () => {
+      if (lastSyncMode === "error") {
+        writeToFirestoreNow();
+        showToast("Retrying cloud sync...");
+      }
+    });
+
+    // Auth Modal Event Listeners
+    document.getElementById("authTriggerBtn").addEventListener("click", () => openAuthModal("login"));
+    document.getElementById("closeAuthModal").addEventListener("click", closeAuthModal);
+    document.getElementById("continueGuestBtn").addEventListener("click", closeAuthModal);
+    document.getElementById("signOutBtn").addEventListener("click", handleSignOut);
+    document.getElementById("forgotPasswordLink").addEventListener("click", () => setAuthModalMode("reset"));
+    document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
+
+    document.querySelectorAll(".auth-mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => setAuthModalMode(btn.dataset.authMode));
+    });
+
+    document.getElementById("authModal").addEventListener("click", e => {
+      if (e.target.id === "authModal") closeAuthModal();
+    });
+
+    // Export JSON Backup
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fde-master-lms-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON backup exported!");
+    });
+
+    // Import JSON Backup
+    document.getElementById("importInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          mergeState(parsed);
+          applyTheme();
+          saveImmediate();
+          render();
+          showToast("Backup imported successfully!");
+        } catch (err) {
+          showToast("Invalid JSON backup file", "error");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Initialize App
+    initPersistence();
+  </script>
+</body>
+</html>
